@@ -1,0 +1,10 @@
+.env
+.git
+.gitignore
+Dockerfile
+docker-compose.yml
+.dockerignore
+db
+# photos d'utilisateurs : montées via un volume, jamais copiées dans l'image
+api/uploads/*
+api/reclamations/log.txt
