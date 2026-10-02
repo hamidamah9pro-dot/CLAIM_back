@@ -1,10 +1,10 @@
 FROM php:8.3-apache
 
-# Extensions PHP : PDO MySQL (base de données) et GD (redimensionnement des photos)
+# Extensions PHP : PDO PostgreSQL/MySQL (base de données) et GD (redimensionnement des photos)
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libwebp-dev \
+    && apt-get install -y --no-install-recommends libpng-dev libjpeg62-turbo-dev libwebp-dev libpq-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql gd \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql pdo_mysql gd \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 

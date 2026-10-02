@@ -1,3 +1,5 @@
+# Pour tester en local. En production (Render), la base est Supabase :
+# les variables se règlent dans le dashboard Render, pas ici.
 services:
   web:
     build: .
@@ -12,19 +14,18 @@ services:
     restart: unless-stopped
 
   db:
-    image: mysql:8.0
+    image: postgres:16-alpine
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
       TZ: ${TZ:-UTC}
     volumes:
-      - db_data:/var/lib/mysql
-      # Dépose ici ton export .sql : il est importé au premier démarrage
+      - db_data:/var/lib/postgresql/data
+      # Le .sql de ce dossier est importé au premier démarrage
       - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 20
