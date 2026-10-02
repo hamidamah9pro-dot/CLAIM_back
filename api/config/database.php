@@ -1,10 +1,10 @@
 <?php
 // Les valeurs viennent des variables d'environnement (fichier .env via Docker).
 // Les valeurs par défaut correspondent à l'ancienne config locale (XAMPP).
-$host     = getenv('DB_HOST')     ?: 'localhost';
-$port     = getenv('DB_PORT')     ?: '3306';
-$dbname   = getenv('DB_NAME')     ?: 'hamid';
-$username = getenv('DB_USER')     ?: 'root';
+$host     = getenv('DB_HOST');
+$port     = getenv('DB_PORT');
+$dbname   = getenv('DB_NAME');
+$username = getenv('DB_USER');
 $password = getenv('DB_PASSWORD');
 if ($password === false) { $password = ''; }
 
