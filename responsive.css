@@ -1,0 +1,170 @@
+/* ============================================
+   RESPONSIVE – IUA Claim (admin.html, prof.html)
+   À charger APRÈS style-myiua.css
+============================================ */
+html { -webkit-text-size-adjust: 100%; }
+img  { max-width: 100%; }
+
+.sidebar { height: 100vh; height: 100dvh; }
+.mobile-bar, .sidebar-backdrop { display: none; }
+
+/* ── Éléments qui avaient des styles écrits en dur dans le HTML ── */
+.card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px 24px; margin-bottom: 20px;
+}
+.card-head .card-title { margin-bottom: 0; }
+
+.period_recla {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 8px 10px; font-weight: 800; margin-bottom: 16px;
+}
+.card-head .period_recla { margin-bottom: 0; }
+.period_content { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.period_recla input[type="date"] {
+    padding: 8px 10px; min-width: 0;
+    border: 1px solid #dde3ef; border-radius: var(--radius-sm);
+    background: #fff; color: var(--text-dark);
+    font-family: inherit; font-weight: 600;
+}
+
+.topbar { flex-wrap: wrap; gap: 12px; }
+.topbar-title { min-width: 0; }
+.user-badge span { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.modal-box   { max-height: 88vh; max-height: 88dvh; }
+.modal-footer { flex-wrap: wrap; }
+
+.site-footer {
+    margin-left: 240px; padding: 18px 16px; text-align: center;
+    color: var(--text-muted); font-size: .8rem; font-weight: 600;
+}
+
+/* Tableau : défilement horizontal propre sur tablette */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 780px; }
+
+:focus-visible { outline: 3px solid rgba(33,150,243,.55); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ── Tablette (la sidebar passe à 200px dans style-myiua.css) ── */
+@media (max-width: 900px) {
+    .site-footer { margin-left: 200px; }
+}
+
+/* ── Mobile : menu coulissant + tableau en cartes ── */
+@media (max-width: 768px) {
+
+    /* Barre du haut avec bouton menu (la sidebar n'était pas accessible avant) */
+    .mobile-bar {
+        display: flex; align-items: center; gap: 12px;
+        position: sticky; top: 0; z-index: 40;
+        margin: -16px -16px 16px;
+        padding: 10px 16px;
+        padding-top: calc(10px + env(safe-area-inset-top, 0px));
+        background: rgba(244,246,251,.92);
+        -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+        border-bottom: 1px solid #e8ecf4;
+    }
+    .menu-toggle {
+        width: 44px; height: 44px; display: grid; place-items: center;
+        border: none; border-radius: var(--radius-sm);
+        background: #fff; color: var(--text-dark);
+        box-shadow: var(--shadow); font-size: 1.1rem; cursor: pointer;
+    }
+    .mobile-bar-title { font-weight: 900; font-size: 1.05rem; color: var(--text-dark); }
+
+    .sidebar {
+        width: min(280px, 82vw);
+        transform: translateX(-100%); visibility: hidden;
+        transition: transform .25s ease, visibility 0s linear .25s;
+    }
+    .sidebar.open {
+        transform: none; visibility: visible;
+        transition: transform .25s ease, visibility 0s;
+        box-shadow: var(--shadow-lg);
+    }
+    .sidebar-backdrop {
+        display: block; position: fixed; inset: 0; z-index: 45;
+        background: rgba(26,46,74,.5);
+        opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+    body.nav-open { overflow: hidden; }
+
+    .main-content { margin-left: 0; padding: 16px; }
+    .site-footer  { margin-left: 0; }
+
+    .topbar { margin-bottom: 20px; }
+    .topbar-title h1 { font-size: 1.25rem; }
+    .topbar-right { width: 100%; }
+    .user-badge { max-width: 100%; }
+
+    .stats-row { grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .stat-card { padding: 14px; gap: 12px; }
+    .stat-icon { width: 40px; height: 40px; flex-shrink: 0; }
+    .stat-info strong { font-size: 1.3rem; }
+    .stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+    .card { padding: 16px; }
+
+    /* Filtres : grille 2 colonnes, tailles tactiles */
+    .filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .filter-bar .search-box { grid-column: 1 / -1; min-width: 0; }
+    .filter-bar select { width: 100%; min-width: 0; min-height: 44px; text-overflow: ellipsis; }
+    .filter-bar .btn { grid-column: 1 / -1; justify-content: center; min-height: 44px; }
+
+    /* 16px évite le zoom automatique d'iOS dans les champs */
+    .form-control, .filter-bar input, .filter-bar select, .period_recla input[type="date"] { font-size: 16px; }
+    .period_content { width: 100%; }
+    .period_content input[type="date"] { flex: 1 1 130px; }
+
+    /* Tableau → une carte par réclamation */
+    .table-wrap { overflow: visible; }
+    .table-wrap table { min-width: 0; }
+    .table-wrap table, .table-wrap tbody { display: block; }
+    .table-wrap thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+    }
+    .table-wrap tr {
+        display: block; background: #fff;
+        border: 1px solid #e8ecf4; border-radius: var(--radius-sm);
+        padding: 6px 14px; margin-bottom: 12px;
+    }
+    .table-wrap tr:hover td { background: transparent; }
+    .table-wrap tbody tr td {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 16px; padding: 9px 0; text-align: right;
+        border-bottom: 1px solid #f0f3f9;
+    }
+    .table-wrap tbody tr td:last-child { border-bottom: none; }
+    .table-wrap tbody tr td::before {
+        content: attr(data-label); flex: 0 0 auto;
+        color: var(--text-muted); font-size: .75rem; font-weight: 800;
+        text-transform: uppercase; letter-spacing: .4px; text-align: left;
+    }
+    .table-wrap tbody tr td[colspan] { display: block; text-align: center; padding: 24px 0; }
+    .table-wrap tbody tr td[colspan]::before { display: none; }
+    .table-wrap tbody tr td.cell-action { padding: 12px 0 8px; }
+    .table-wrap tbody tr td.cell-action::before { display: none; }
+    .table-wrap tbody tr td.cell-action .btn { width: 100%; justify-content: center; min-height: 44px; }
+
+    /* Fenêtres modales : feuille qui monte du bas de l'écran */
+    .modal-overlay { align-items: flex-end; }
+    .modal-box {
+        width: 100%; max-width: none; max-height: 92vh; max-height: 92dvh;
+        border-radius: 20px 20px 0 0;
+    }
+    .modal-header { padding: 18px 18px 14px; }
+    .modal-body   { padding: 18px; }
+    .modal-footer { padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); }
+    .modal-footer .btn { flex: 1 1 130px; justify-content: center; min-height: 44px; }
+    .info-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 400px) {
+    .filter-bar { grid-template-columns: 1fr; }
+}

@@ -2,16 +2,17 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Admin – IUA Claim</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 <div class="layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo"> IUA Claim</div>
         <nav class="sidebar-nav">
             <a class="nav-item active" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Supervision</a>
@@ -25,9 +26,15 @@
             </button>
         </div>
     </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- MAIN -->
     <main class="main-content">
+
+        <div class="mobile-bar">
+            <button class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
+            <span class="mobile-bar-title">IUA Claim</span>
+        </div>
 
         <div class="topbar">
             <div class="topbar-title">
@@ -89,7 +96,7 @@
         <!-- TABLE -->
         <div class="card">
             <div class="card-title"><i class="fa-solid fa-list"></i> Historique des réclamations</div>
-            <div class="period_recla" style="display: flex; font-weight: 800;"><span style="transform: translateX(-1em)">De </span>
+            <div class="period_recla"><span>De</span>
                 <div class="period_content">
                     <input type="date" name="" id="dateDebut">
                     /
@@ -156,7 +163,7 @@
         </div>
     </div>
 </div>
- <footer style="display:flex; justify-content:center;">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+ <footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
 <script>
 let toutesLesReclamations = [];
 
@@ -204,14 +211,14 @@ function afficherDonnees(liste) {
         const statBadge = r.statut === 'EN_ATTENTE' ? 'badge-warning' : r.statut === 'ACCEPTEE' ? 'badge-success' : 'badge-danger';
         const d = btoa(unescape(encodeURIComponent(JSON.stringify(r))));
         return `<tr>
-            <td><strong>${r.nom} ${r.prenom}</strong></td>
-            <td>${r.niveau || '—'}</td>
-            <td><span class="badge badge-blue">${r.matiere}</span></td>
-            <td><i class="fa-solid fa-user-tie" style="color:var(--blue-mid)"></i> M. ${r.prof}</td>
-            <td>${typeBadge}</td>
-            <td>${new Date(r.date_reclamation).toLocaleDateString('fr-FR')}</td>
-            <td><span class="badge ${statBadge}">${r.statut}</span></td>
-            <td><button onclick="ouvrirModal('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-eye"></i> Voir</button></td>
+            <td class="cell-main" data-label="Étudiant"><strong>${r.nom} ${r.prenom}</strong></td>
+            <td data-label="Niveau">${r.niveau || '—'}</td>
+            <td data-label="Matière"><span class="badge badge-blue">${r.matiere}</span></td>
+            <td data-label="Professeur"><i class="fa-solid fa-user-tie" style="color:var(--blue-mid)"></i> M. ${r.prof}</td>
+            <td data-label="Type">${typeBadge}</td>
+            <td data-label="Date">${new Date(r.date_reclamation).toLocaleDateString('fr-FR')}</td>
+            <td data-label="Statut"><span class="badge ${statBadge}">${r.statut}</span></td>
+            <td class="cell-action"><button onclick="ouvrirModal('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-eye"></i> Voir</button></td>
         </tr>`;
     }).join('');
     
@@ -324,5 +331,6 @@ function configurerFiltres() {
     }
 }
 </script>
+<script src="nav-mobile.js" defer></script>
 </body>
 </html>
