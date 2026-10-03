@@ -15,7 +15,9 @@ function supabaseConfig() {
     return [
         'url'    => rtrim($url, '/'),
         'bucket' => trim(getenv('SUPABASE_BUCKET') ?: '') ?: 'reclamations',
-        'key'    => trim(getenv('SUPABASE_SERVICE_KEY') ?: ''),
+        // Accepte aussi les noms courants SUPABASE_SERVICE_ROLE_KEY / SUPABASE_SECRET_KEY / SUPABASE_KEY
+        'key'    => trim(getenv('SUPABASE_SERVICE_KEY') ?: getenv('SUPABASE_SERVICE_ROLE_KEY')
+                         ?: getenv('SUPABASE_SECRET_KEY') ?: getenv('SUPABASE_KEY') ?: ''),
     ];
 }
 
@@ -39,7 +41,9 @@ function supabasePublicUrl($fileName) {
 function uploadToSupabaseStorage($filePath, $fileName, $mimeType) {
     $c = supabaseConfig();
     if ($c['url'] === '' || $c['key'] === '') {
-        error_log("Supabase Storage: SUPABASE_URL ou SUPABASE_SERVICE_KEY manquant.");
+        error_log("Supabase Storage: variable manquante ->"
+            . ($c['url'] === '' ? " SUPABASE_URL" : "")
+            . ($c['key'] === '' ? " SUPABASE_SERVICE_KEY" : ""));
         return false;
     }
     $data = @file_get_contents($filePath);

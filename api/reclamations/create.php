@@ -109,13 +109,13 @@ try {
     // 7. Insertion dans la table reclamation (le nom du fichier final va dans "fichiers")
     $sqlInsert = "INSERT INTO reclamation (
         utilisateur_id, prof_id, matiere_id, note_actuelle,
-        note_reclamee, motif, fichiers, statut, type, date_reclamation
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'EN_ATTENTE', ?, NOW())";
+        note_reclamee, motif, fichiers, statut, type, date_reclamation, retour_prof
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 'EN_ATTENTE', ?, NOW(), '')";
 
     $stmtInsert = $pdo->prepare($sqlInsert);
     $success = $stmtInsert->execute([
         $utilisateur_id, $prof_id, (int)$matiere_id, $note_actuelle,
-        $note_reclamee, $motif, $nom_fichier_final, $type
+        $note_reclamee, $motif, $nom_fichier_final ?? '', $type
     ]);
 
     // Échec d'insertion : on retire le fichier du bucket pour ne pas laisser d'orphelin

@@ -59,11 +59,11 @@ CREATE TABLE reclamation (
   note_actuelle    numeric(5,2) NOT NULL,
   note_reclamee    numeric(5,2) NOT NULL,
   motif            text NOT NULL,
-  fichiers         varchar(50) NOT NULL,
+  fichiers         varchar(50) NOT NULL DEFAULT '',
   statut           varchar(20) DEFAULT 'EN_ATTENTE' CHECK (statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE')),
   date_reclamation timestamp(0) DEFAULT CURRENT_TIMESTAMP,
   date_traitement  timestamp(0),
-  retour_prof      text NOT NULL,
+  retour_prof      text NOT NULL DEFAULT '',
   notifications    integer NOT NULL DEFAULT 0,
   type             varchar(50) NOT NULL DEFAULT 'NOTE'
 );
