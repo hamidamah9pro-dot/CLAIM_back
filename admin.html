@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
     <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="admin-gestion.css">
 </head>
 <body>
 <div class="layout">
@@ -15,10 +16,12 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo"> IUA Claim</div>
         <nav class="sidebar-nav">
-            <a class="nav-item active" href="admin.html"><i class="fa-solid fa-shield-halved"></i> Supervision</a>
-            <div style="display: none;" class="sidebar-section-label">Administration</div>
-            <a style="display: none;" class="nav-item" href="#"><i class="fa-solid fa-users"></i> Étudiants</a>
-            <a style="display: none;" class="nav-item" href="#"><i class="fa-solid fa-chart-pie"></i> Statistiques</a>
+            <a class="nav-item active" href="#supervision" data-vue="supervision" aria-current="page"><i class="fa-solid fa-shield-halved"></i> Supervision</a>
+            <div class="sidebar-section-label">Gestion</div>
+            <a class="nav-item" href="#etudiant" data-vue="etudiant"><i class="fa-solid fa-user-graduate"></i> Créer un étudiant</a>
+            <a class="nav-item" href="#prof" data-vue="prof"><i class="fa-solid fa-chalkboard-user"></i> Créer un professeur</a>
+            <a class="nav-item" href="#filiere" data-vue="filiere"><i class="fa-solid fa-building-columns"></i> Créer une filière</a>
+            <a class="nav-item" href="#matiere" data-vue="matiere"><i class="fa-solid fa-book"></i> Créer une matière</a>
         </nav>
         <div class="sidebar-footer">
             <button class="btn-logout" onclick="location.href='api/auth/logout.php'">
@@ -38,8 +41,8 @@
 
         <div class="topbar">
             <div class="topbar-title">
-                <h1>Supervision Admin</h1>
-                <p>Gestion de toutes les réclamations</p>
+                <h1 id="vueTitre">Supervision Admin</h1>
+                <p id="vueSousTitre">Gestion de toutes les réclamations</p>
             </div>
             <div class="topbar-right">
                 <div class="user-badge">
@@ -48,6 +51,8 @@
                 </div>
             </div>
         </div>
+
+        <section class="view" id="view-supervision">
 
         <!-- STATS -->
         <div class="stats-row">
@@ -123,6 +128,138 @@
                 </table>
             </div>
         </div>
+
+        </section>
+
+        <!-- ===== CRÉER UN ÉTUDIANT ===== -->
+        <section class="view" id="view-etudiant" hidden>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-user-graduate"></i> Nouvel étudiant</div>
+                <form class="gestion-form" id="formEtudiant">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="etNom">Nom</label>
+                            <input class="form-control" id="etNom" maxlength="100" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="etPrenom">Prénom</label>
+                            <input class="form-control" id="etPrenom" maxlength="100" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="etMatricule">Matricule</label>
+                            <input class="form-control" id="etMatricule" maxlength="50" required autocomplete="off" placeholder="Ex : 25INF01234S">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="etEmail">Email</label>
+                            <input class="form-control" id="etEmail" type="email" maxlength="225" required autocomplete="off" placeholder="prenom@iua.ci">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="etNiveau">Niveau</label>
+                            <select class="form-control" id="etNiveau" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="etFiliere">Filière</label>
+                            <select class="form-control" id="etFiliere" required></select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer l'étudiant</button>
+                    </div>
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== CRÉER UN PROFESSEUR ===== -->
+        <section class="view" id="view-prof" hidden>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-chalkboard-user"></i> Nouveau professeur</div>
+                <form class="gestion-form" id="formProf">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="pfNom">Nom</label>
+                            <input class="form-control" id="pfNom" maxlength="100" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfPrenom">Prénom</label>
+                            <input class="form-control" id="pfPrenom" maxlength="100" required autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfEmail">Email (identifiant de connexion)</label>
+                            <input class="form-control" id="pfEmail" type="email" maxlength="150" required autocomplete="off" placeholder="nom@iua.ci">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfPass">Mot de passe</label>
+                            <div class="input-group">
+                                <input class="form-control" id="pfPass" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+                                <button type="button" class="btn btn-ghost" id="pfVoir" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="fa-solid fa-eye"></i></button>
+                                <button type="button" class="btn btn-ghost" id="pfGenerer"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button>
+                            </div>
+                            <p class="form-hint">8 caractères minimum. Notez-le avant d'enregistrer : il ne sera plus affiché.</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfNiveau">Niveau</label>
+                            <select class="form-control" id="pfNiveau" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfFiliere">Filière</label>
+                            <select class="form-control" id="pfFiliere" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="pfMatiere">Matière enseignée</label>
+                            <select class="form-control" id="pfMatiere" required disabled></select>
+                            <p class="form-hint">La liste dépend de la filière choisie.</p>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer le professeur</button>
+                    </div>
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== CRÉER UNE FILIÈRE ===== -->
+        <section class="view" id="view-filiere" hidden>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-building-columns"></i> Nouvelle filière</div>
+                <form class="gestion-form" id="formFiliere">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="flNom">Nom de la filière</label>
+                            <input class="form-control" id="flNom" maxlength="225" required autocomplete="off" placeholder="Ex : GI">
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer la filière</button>
+                    </div>
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ===== CRÉER UNE MATIÈRE ===== -->
+        <section class="view" id="view-matiere" hidden>
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-book"></i> Nouvelle matière</div>
+                <form class="gestion-form" id="formMatiere">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="mtNom">Nom de la matière</label>
+                            <input class="form-control" id="mtNom" maxlength="100" required autocomplete="off" placeholder="Ex : ALGÈBRE">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="mtFiliere">Filière</label>
+                            <select class="form-control" id="mtFiliere" required></select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer la matière</button>
+                    </div>
+                    <div class="form-message" role="status" aria-live="polite" hidden></div>
+                </form>
+            </div>
+        </section>
 
     </main>
 </div>
@@ -332,5 +469,6 @@ function configurerFiltres() {
 }
 </script>
 <script src="nav-mobile.js" defer></script>
+<script src="admin-gestion.js" defer></script>
 </body>
 </html>

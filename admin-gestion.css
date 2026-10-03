@@ -1,0 +1,36 @@
+/* Pages de gestion de l'admin : créer étudiant / professeur / filière / matière */
+.view[hidden] { display: none !important; }
+
+.gestion-form .form-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+select.form-control { min-height: 46px; cursor: pointer; }
+select.form-control:disabled { opacity: .6; cursor: not-allowed; }
+
+.form-hint { margin-top: 6px; font-size: .78rem; font-weight: 600; color: var(--text-muted); }
+
+.input-group { display: flex; gap: 8px; align-items: stretch; }
+.input-group .form-control { flex: 1 1 auto; min-width: 0; }
+.input-group .btn { flex: 0 0 auto; justify-content: center; }
+
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+.form-message {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-top: 16px; padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: .9rem; font-weight: 700; line-height: 1.5;
+}
+.form-message[hidden] { display: none; }
+.form-message::before {
+    font-family: "Font Awesome 6 Free"; font-weight: 900; flex-shrink: 0; line-height: 1.5;
+}
+.form-message.is-ok  { background: rgba(76,175,80,.1);  border: 1.5px solid rgba(76,175,80,.3);  color: #166534; }
+.form-message.is-ok::before  { content: "\f00c"; }
+.form-message.is-err { background: rgba(244,67,54,.1);  border: 1.5px solid rgba(244,67,54,.3);  color: #991b1b; }
+.form-message.is-err::before { content: "\f071"; }
+
+@media (max-width: 768px) {
+    .form-actions .btn { width: 100%; justify-content: center; min-height: 46px; }
+    .input-group { flex-wrap: wrap; }
+    .input-group .form-control { flex-basis: 100%; }
+    .input-group .btn { flex: 1 1 auto; min-height: 44px; }
+}

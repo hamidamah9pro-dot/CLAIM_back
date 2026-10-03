@@ -4,6 +4,15 @@ require_once "../auth/cors.php";
 require_once "../config/database.php";
 header("Content-Type: application/json");
 
+// Accepte les mots de passe hachés (nouveaux profs) et les anciens en clair
+function motDePasseValide($saisi, $stocke) {
+    $stocke = (string)$stocke;
+    if (preg_match('/^\$(2[aby]|argon2)/', $stocke)) {
+        return password_verify($saisi, $stocke);
+    }
+    return hash_equals($stocke, (string)$saisi);
+}
+
 $data = json_decode(file_get_contents("php://input"), true);
 $email = $data['email'] ?? '';
 $password = $data['password'] ?? '';
@@ -19,7 +28,7 @@ try {
     $stmt->execute([$email]);
     $prof = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if ($prof && $password == $prof['password']) {
+    if ($prof && motDePasseValide($password, $prof['password'])) {
         $_SESSION['prof_id'] = $prof['id'];
         $_SESSION['nom'] = $prof['nom'];
         $_SESSION['prenom'] = $prof['prenom'];
@@ -43,7 +52,7 @@ try {
         $_SESSION['niveau'] = $user['niveau'];
         $_SESSION['role'] = 'etudiant';
         
-        echo json_encode(["success" => true, "redirect" => "recla.html"]);
+        echo json_encode(["success" => true, "redirect" => "/reclamations"]);
         exit;
     }
 
@@ -51,6 +60,6 @@ try {
     echo json_encode(["success" => false, "message" => "Email ou mot de passe incorrect."]);
 
 } catch (PDOException $e) {
+    error_log("login_prof.php: " . $e->getMessage());
     echo json_encode(["success" => false, "message" => "Erreur technique."]);
-    echo json_encode(["success" => false, "message" => "Erreur SQL : " . $e->getMessage()]);
 }
