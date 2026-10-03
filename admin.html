@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Admin – IUA Claim</title>
+    <title>Admin – Claim Back</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
     <link rel="stylesheet" href="responsive.css">
@@ -14,14 +14,14 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-logo"> IUA Claim</div>
+        <div class="sidebar-logo"> Claim Back</div>
         <nav class="sidebar-nav">
             <a class="nav-item active" href="#supervision" data-vue="supervision" aria-current="page"><i class="fa-solid fa-shield-halved"></i> Supervision</a>
             <div class="sidebar-section-label">Gestion</div>
-            <a class="nav-item" href="#etudiant" data-vue="etudiant"><i class="fa-solid fa-user-graduate"></i> Créer un étudiant</a>
-            <a class="nav-item" href="#prof" data-vue="prof"><i class="fa-solid fa-chalkboard-user"></i> Créer un professeur</a>
-            <a class="nav-item" href="#filiere" data-vue="filiere"><i class="fa-solid fa-building-columns"></i> Créer une filière</a>
-            <a class="nav-item" href="#matiere" data-vue="matiere"><i class="fa-solid fa-book"></i> Créer une matière</a>
+            <a class="nav-item" href="#etudiant" data-vue="etudiant"><i class="fa-solid fa-user-graduate"></i> Étudiants</a>
+            <a class="nav-item" href="#prof" data-vue="prof"><i class="fa-solid fa-chalkboard-user"></i> Professeurs</a>
+            <a class="nav-item" href="#filiere" data-vue="filiere"><i class="fa-solid fa-building-columns"></i> Filières</a>
+            <a class="nav-item" href="#matiere" data-vue="matiere"><i class="fa-solid fa-book"></i> Matières</a>
         </nav>
         <div class="sidebar-footer">
             <button class="btn-logout" onclick="location.href='api/auth/logout.php'">
@@ -36,7 +36,7 @@
 
         <div class="mobile-bar">
             <button class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
-            <span class="mobile-bar-title">IUA Claim</span>
+            <span class="mobile-bar-title">Claim Back</span>
         </div>
 
         <div class="topbar">
@@ -52,224 +52,223 @@
             </div>
         </div>
 
+        <!-- ===== SUPERVISION ===== -->
         <section class="view" id="view-supervision">
 
-        <!-- STATS -->
-        <div class="stats-row">
-            <div class="stat-card">
-                <div class="stat-icon blue"><i class="fa-solid fa-globe"></i></div>
-                <div class="stat-info"><small>Total réclamations</small><strong id="stat_total">0</strong></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon orange"><i class="fa-solid fa-circle-pause"></i></div>
-                <div class="stat-info"><small>En attente</small><strong id="stat_pending">0</strong></div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
-                <div class="stat-info"><small>Traitées</small><strong id="stat_done">0</strong></div>
-            </div>
-        </div>
-
-        <!-- FILTRES -->
-        <div class="filter-bar">
-            <div class="search-box">
-                <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="filterNom" placeholder="Rechercher un étudiant...">
-            </div>
-            <select id="filterNiveau">
-                <option value="">Tous les niveaux</option>
-                <option value="L1">Licence 1</option>
-                <option value="L2">Licence 2</option>
-                <option value="L3">Licence 3</option>
-                <option value="M1">Master 1</option>
-                <option value="M2">Master 2</option>
-            </select>
-            <select id="filterStatut">
-                <option value="">Tous les statuts</option>
-                <option value="EN_ATTENTE">En attente</option>
-                <option value="ACCEPTEE">Acceptée</option>
-                <option value="REFUSEE">Refusée</option>
-            </select>
-            <select id="filterType">
-                <option value="">Tous les types</option>
-                <option value="NOTE">Note / Moyenne</option>
-                <option value="EXAMEN">Examen</option>
-            </select>
-            <button id="btnReset" class="btn btn-danger btn-sm"><i class="fa-solid fa-rotate-right"></i></button>
-        </div>
-
-        <!-- TABLE -->
-        <div class="card">
-            <div class="card-title"><i class="fa-solid fa-list"></i> Historique des réclamations</div>
-            <div class="period_recla"><span>De</span>
-                <div class="period_content">
-                    <input type="date" name="" id="dateDebut">
-                    /
-                    <input type="date" name="" id="dateFin">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="fa-solid fa-globe"></i></div>
+                    <div class="stat-info"><small>Total réclamations</small><strong id="stat_total">0</strong></div>
                 </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="fa-solid fa-circle-pause"></i></div>
+                    <div class="stat-info"><small>En attente</small><strong id="stat_pending">0</strong></div>
                 </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Étudiant</th>
-                            <th>Niveau</th>
-                            <th>Matière</th>
-                            <th>Professeur</th>
-                            <th>Type</th>
-                            <th>Date</th>
-                            <th>Statut</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin_table_body">
-                        <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px;">Chargement...</td></tr>
-                    </tbody>
-                </table>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-clipboard-check"></i></div>
+                    <div class="stat-info"><small>Traitées</small><strong id="stat_done">0</strong></div>
+                </div>
             </div>
-        </div>
 
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="filterNom" placeholder="Rechercher un étudiant..." autocomplete="off">
+                </div>
+                <select id="filterNiveau"><option value="">Tous les niveaux</option></select>
+                <select id="filterStatut">
+                    <option value="">Tous les statuts</option>
+                    <option value="EN_ATTENTE">En attente</option>
+                    <option value="ACCEPTEE">Acceptée</option>
+                    <option value="REFUSEE">Refusée</option>
+                </select>
+                <select id="filterType">
+                    <option value="">Tous les types</option>
+                    <option value="NOTE">Note / Moyenne</option>
+                    <option value="EXAMEN">Examen</option>
+                </select>
+                <button id="btnReset" class="btn btn-danger btn-sm" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-right"></i></button>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fa-solid fa-list"></i> Historique des réclamations</div>
+                <div class="period_recla"><span>De</span>
+                    <div class="period_content">
+                        <input type="date" id="dateDebut" aria-label="Date de début">
+                        /
+                        <input type="date" id="dateFin" aria-label="Date de fin">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Étudiant</th>
+                                <th>Niveau</th>
+                                <th>Matière</th>
+                                <th>Professeur</th>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Statut</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin_table_body">
+                            <tr><td colspan="8" class="cell-vide">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container" id="pgRecla" hidden></div>
+            </div>
         </section>
 
-        <!-- ===== CRÉER UN ÉTUDIANT ===== -->
+        <!-- ===== ÉTUDIANTS ===== -->
         <section class="view" id="view-etudiant" hidden>
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="fEtRecherche" placeholder="Nom, prénom, matricule ou email..." autocomplete="off">
+                </div>
+                <select id="fEtNiveau"><option value="">Tous les niveaux</option></select>
+                <select id="fEtFiliere"><option value="">Toutes les filières</option></select>
+                <button type="button" class="btn btn-danger btn-sm btn-reset" data-reset="etudiant" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" class="btn btn-primary" data-ajouter="etudiant"><i class="fa-solid fa-plus"></i> Ajouter un étudiant</button>
+            </div>
             <div class="card">
-                <div class="card-title"><i class="fa-solid fa-user-graduate"></i> Nouvel étudiant</div>
-                <form class="gestion-form" id="formEtudiant">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="etNom">Nom</label>
-                            <input class="form-control" id="etNom" maxlength="100" required autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="etPrenom">Prénom</label>
-                            <input class="form-control" id="etPrenom" maxlength="100" required autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="etMatricule">Matricule</label>
-                            <input class="form-control" id="etMatricule" maxlength="50" required autocomplete="off" placeholder="Ex : 25INF01234S">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="etEmail">Email</label>
-                            <input class="form-control" id="etEmail" type="email" maxlength="225" required autocomplete="off" placeholder="prenom@iua.ci">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="etNiveau">Niveau</label>
-                            <select class="form-control" id="etNiveau" required></select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="etFiliere">Filière</label>
-                            <select class="form-control" id="etFiliere" required></select>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer l'étudiant</button>
-                    </div>
-                    <div class="form-message" role="status" aria-live="polite" hidden></div>
-                </form>
+                <div class="card-title"><i class="fa-solid fa-user-graduate"></i> Étudiants <span class="count-pill" id="count-etudiant">0</span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Étudiant</th>
+                            <th>Matricule</th>
+                            <th>Email</th>
+                            <th>Niveau</th>
+                            <th>Filière</th>
+                            <th>Réclamations</th>
+                            <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyEtudiant">
+                            <tr><td colspan="7" class="cell-vide">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container" id="pgEtudiant" hidden></div>
             </div>
         </section>
 
-        <!-- ===== CRÉER UN PROFESSEUR ===== -->
+        <!-- ===== PROFESSEURS ===== -->
         <section class="view" id="view-prof" hidden>
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="fPfRecherche" placeholder="Nom, prénom ou email..." autocomplete="off">
+                </div>
+                <select id="fPfNiveau"><option value="">Tous les niveaux</option></select>
+                <select id="fPfFiliere"><option value="">Toutes les filières</option></select>
+                <select id="fPfMatiere"><option value="">Toutes les matières</option></select>
+                <button type="button" class="btn btn-danger btn-sm btn-reset" data-reset="prof" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" class="btn btn-primary" data-ajouter="prof"><i class="fa-solid fa-plus"></i> Ajouter un professeur</button>
+            </div>
             <div class="card">
-                <div class="card-title"><i class="fa-solid fa-chalkboard-user"></i> Nouveau professeur</div>
-                <form class="gestion-form" id="formProf">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="pfNom">Nom</label>
-                            <input class="form-control" id="pfNom" maxlength="100" required autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfPrenom">Prénom</label>
-                            <input class="form-control" id="pfPrenom" maxlength="100" required autocomplete="off">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfEmail">Email (identifiant de connexion)</label>
-                            <input class="form-control" id="pfEmail" type="email" maxlength="150" required autocomplete="off" placeholder="nom@iua.ci">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfPass">Mot de passe</label>
-                            <div class="input-group">
-                                <input class="form-control" id="pfPass" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
-                                <button type="button" class="btn btn-ghost" id="pfVoir" aria-pressed="false" aria-label="Afficher le mot de passe"><i class="fa-solid fa-eye"></i></button>
-                                <button type="button" class="btn btn-ghost" id="pfGenerer"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button>
-                            </div>
-                            <p class="form-hint">8 caractères minimum. Notez-le avant d'enregistrer : il ne sera plus affiché.</p>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfNiveau">Niveau</label>
-                            <select class="form-control" id="pfNiveau" required></select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfFiliere">Filière</label>
-                            <select class="form-control" id="pfFiliere" required></select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="pfMatiere">Matière enseignée</label>
-                            <select class="form-control" id="pfMatiere" required disabled></select>
-                            <p class="form-hint">La liste dépend de la filière choisie.</p>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer le professeur</button>
-                    </div>
-                    <div class="form-message" role="status" aria-live="polite" hidden></div>
-                </form>
+                <div class="card-title"><i class="fa-solid fa-chalkboard-user"></i> Professeurs <span class="count-pill" id="count-prof">0</span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Professeur</th>
+                            <th>Email</th>
+                            <th>Niveau</th>
+                            <th>Filière</th>
+                            <th>Matière</th>
+                            <th>Réclamations</th>
+                            <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyProf">
+                            <tr><td colspan="7" class="cell-vide">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container" id="pgProf" hidden></div>
             </div>
         </section>
 
-        <!-- ===== CRÉER UNE FILIÈRE ===== -->
+        <!-- ===== FILIÈRES ===== -->
         <section class="view" id="view-filiere" hidden>
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="fFlRecherche" placeholder="Rechercher une filière..." autocomplete="off">
+                </div>
+                <button type="button" class="btn btn-danger btn-sm btn-reset" data-reset="filiere" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" class="btn btn-primary" data-ajouter="filiere"><i class="fa-solid fa-plus"></i> Ajouter une filière</button>
+            </div>
             <div class="card">
-                <div class="card-title"><i class="fa-solid fa-building-columns"></i> Nouvelle filière</div>
-                <form class="gestion-form" id="formFiliere">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="flNom">Nom de la filière</label>
-                            <input class="form-control" id="flNom" maxlength="225" required autocomplete="off" placeholder="Ex : GI">
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer la filière</button>
-                    </div>
-                    <div class="form-message" role="status" aria-live="polite" hidden></div>
-                </form>
+                <div class="card-title"><i class="fa-solid fa-building-columns"></i> Filières <span class="count-pill" id="count-filiere">0</span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Filière</th>
+                            <th>Matières</th>
+                            <th>Étudiants</th>
+                            <th>Professeurs</th>
+                            <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyFiliere">
+                            <tr><td colspan="5" class="cell-vide">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container" id="pgFiliere" hidden></div>
             </div>
         </section>
 
-        <!-- ===== CRÉER UNE MATIÈRE ===== -->
+        <!-- ===== MATIÈRES ===== -->
         <section class="view" id="view-matiere" hidden>
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="fMtRecherche" placeholder="Rechercher une matière..." autocomplete="off">
+                </div>
+                <select id="fMtFiliere"><option value="">Toutes les filières</option></select>
+                <button type="button" class="btn btn-danger btn-sm btn-reset" data-reset="matiere" title="Réinitialiser les filtres" aria-label="Réinitialiser les filtres"><i class="fa-solid fa-rotate-right"></i></button>
+                <button type="button" class="btn btn-primary" data-ajouter="matiere"><i class="fa-solid fa-plus"></i> Ajouter une matière</button>
+            </div>
             <div class="card">
-                <div class="card-title"><i class="fa-solid fa-book"></i> Nouvelle matière</div>
-                <form class="gestion-form" id="formMatiere">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label class="form-label" for="mtNom">Nom de la matière</label>
-                            <input class="form-control" id="mtNom" maxlength="100" required autocomplete="off" placeholder="Ex : ALGÈBRE">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="mtFiliere">Filière</label>
-                            <select class="form-control" id="mtFiliere" required></select>
-                        </div>
-                    </div>
-                    <div class="form-actions">
-                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Créer la matière</button>
-                    </div>
-                    <div class="form-message" role="status" aria-live="polite" hidden></div>
-                </form>
+                <div class="card-title"><i class="fa-solid fa-book"></i> Matières <span class="count-pill" id="count-matiere">0</span></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                            <th>Matière</th>
+                            <th>Filière</th>
+                            <th>Professeurs</th>
+                            <th>Réclamations</th>
+                            <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyMatiere">
+                            <tr><td colspan="5" class="cell-vide">Chargement...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination-container" id="pgMatiere" hidden></div>
             </div>
         </section>
 
     </main>
 </div>
 
-<!-- MODAL DÉTAILS -->
+<!-- MODAL DÉTAILS RÉCLAMATION -->
 <div id="adminModal" class="modal-overlay">
     <div class="modal-box">
         <div class="modal-header">
             <h3><i class="fa-solid fa-circle-info"></i> Détails de la réclamation</h3>
-            <button class="modal-close" onclick="document.getElementById('adminModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+            <button class="modal-close" data-fermer="adminModal" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div class="modal-body">
             <div class="info-grid">
@@ -296,178 +295,55 @@
             </div>
         </div>
         <div class="modal-footer">
-            <button class="btn btn-ghost" onclick="document.getElementById('adminModal').style.display='none'">Fermer</button>
+            <button class="btn btn-danger" id="mSupprimer"><i class="fa-solid fa-trash"></i> Supprimer</button>
+            <button class="btn btn-ghost" data-fermer="adminModal">Fermer</button>
         </div>
     </div>
 </div>
- <footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
-<script>
-let toutesLesReclamations = [];
 
-document.addEventListener('DOMContentLoaded', () => {
-    // On charge les données dès que la page est prête
-    chargerDonneesFiliere();
-});
+<!-- MODAL FORMULAIRE (créer / modifier) -->
+<div id="formModal" class="modal-overlay">
+    <div class="modal-box modal-form">
+        <form id="formEntite" novalidate>
+            <div class="modal-header">
+                <h3 id="formTitre">Nouveau</h3>
+                <button type="button" class="modal-close" data-fermer="formModal" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-grid" id="formChamps"></div>
+                <div class="form-message" id="formMessage" role="status" aria-live="polite" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" data-fermer="formModal">Annuler</button>
+                <button type="submit" class="btn btn-primary" id="formValider"><i class="fa-solid fa-floppy-disk"></i> Enregistrer</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-async function chargerDonneesFiliere() {
-    try {
-        const res = await fetch('api/reclamations/get_filiere_reclamations.php');
-        const data = await res.json();
-        if (data.error || data.message) { 
-            alert("Session expirée"); 
-            window.location.href='login_admin.html'; 
-            return; 
-        }
-        toutesLesReclamations = data;
-        afficherDonnees(data);
-        
-        // On configure les filtres UNIQUEMENT après avoir reçu les données
-        configurerFiltres();
-    } catch(err) { 
-        console.error(err); 
-    }
-}
+<!-- MODAL CONFIRMATION DE SUPPRESSION -->
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-box modal-confirm">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--danger)"></i> Confirmer la suppression</h3>
+            <button class="modal-close" data-fermer="confirmModal" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <p id="confirmTexte"></p>
+            <p id="confirmAvert" class="confirm-avert" hidden></p>
+            <div class="form-message" id="confirmMessage" role="alert" hidden></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" data-fermer="confirmModal">Annuler</button>
+            <button class="btn btn-danger-solid" id="confirmValider"><i class="fa-solid fa-trash"></i> Supprimer</button>
+        </div>
+    </div>
+</div>
 
-function afficherDonnees(liste) {
-    const tbody = document.getElementById('admin_table_body');
-    let pending = 0, done = 0;
-    
-    if (!liste || liste.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px;">Aucune réclamation</td></tr>';
-        document.getElementById('stat_total').textContent = 0;
-        document.getElementById('stat_pending').textContent = 0;
-        document.getElementById('stat_done').textContent = 0;
-        return;
-    }
-    
-    tbody.innerHTML = liste.map(r => {
-        if(r.statut === 'EN_ATTENTE') pending++; else done++;
-        const typeBadge = r.type === 'EXAMEN'
-            ? `<span class="badge badge-purple">Examen</span>`
-            : `<span class="badge badge-blue">Note</span>`;
-        const statBadge = r.statut === 'EN_ATTENTE' ? 'badge-warning' : r.statut === 'ACCEPTEE' ? 'badge-success' : 'badge-danger';
-        const d = btoa(unescape(encodeURIComponent(JSON.stringify(r))));
-        return `<tr>
-            <td class="cell-main" data-label="Étudiant"><strong>${r.nom} ${r.prenom}</strong></td>
-            <td data-label="Niveau">${r.niveau || '—'}</td>
-            <td data-label="Matière"><span class="badge badge-blue">${r.matiere}</span></td>
-            <td data-label="Professeur"><i class="fa-solid fa-user-tie" style="color:var(--blue-mid)"></i> M. ${r.prof}</td>
-            <td data-label="Type">${typeBadge}</td>
-            <td data-label="Date">${new Date(r.date_reclamation).toLocaleDateString('fr-FR')}</td>
-            <td data-label="Statut"><span class="badge ${statBadge}">${r.statut}</span></td>
-            <td class="cell-action"><button onclick="ouvrirModal('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-eye"></i> Voir</button></td>
-        </tr>`;
-    }).join('');
-    
-    document.getElementById('stat_total').textContent = liste.length;
-    document.getElementById('stat_pending').textContent = pending;
-    document.getElementById('stat_done').textContent = done;
-}
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-function ouvrirModal(enc) {
-    const r = JSON.parse(decodeURIComponent(escape(atob(enc))));
-    document.getElementById('mNom').innerText = `${r.nom} ${r.prenom}`;
-    document.getElementById('mNiveau').innerText = r.niveau || '—';
-    document.getElementById('mMatiere').innerText = r.matiere;
-    document.getElementById('mProf').innerText = `M. ${r.prof}`;
-    document.getElementById('mType').innerText = r.type === 'EXAMEN' ? 'Examen' : 'Note / Moyenne';
-    document.getElementById('mStatut').innerHTML = `<span class="badge ${r.statut === 'EN_ATTENTE' ? 'badge-warning' : r.statut === 'ACCEPTEE' ? 'badge-success' : 'badge-danger'}">${r.statut}</span>`;
-    document.getElementById('mNoteActuelle').innerText = r.note_actuelle;
-    document.getElementById('mNoteReclamee').innerText = r.note_reclamee;
-    document.getElementById('mMotif').innerText = r.motif || '—';
-    
-    const pjZone = document.getElementById('mPjZone');
-    const pjContenu = document.getElementById('mPjContenu');
-    if (r.fichiers) {
-        pjZone.style.display = 'block';
-        const ext = r.fichiers.split('.').pop().toLowerCase();
-        const url = `api/reclamations/fichier.php?f=${encodeURIComponent(r.fichiers)}`;
-        if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
-            pjContenu.innerHTML = `<img src="${url}" style="max-width:100%;border-radius:8px;border:1px solid #eee;">`;
-        } else {
-            pjContenu.innerHTML = `<a href="${url}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa-solid fa-file"></i> Voir le fichier</a>`;
-        }
-    } else { 
-        pjZone.style.display = 'none'; 
-    }
-    
-    const rz = document.getElementById('mRetourZone');
-    if (r.retour_prof?.trim()) {
-        rz.style.display = 'block';
-        document.getElementById('mRetour').innerText = r.retour_prof;
-    } else { 
-        rz.style.display = 'none'; 
-    }
-    document.getElementById('adminModal').style.display = 'flex';
-}
-
-function configurerFiltres() {
-    const filtrer = () => {
-        const nom = document.getElementById('filterNom').value.toLowerCase();
-        const niveau = document.getElementById('filterNiveau').value;
-        const statut = document.getElementById('filterStatut').value;
-        const type = document.getElementById('filterType').value;
-        const valeurDebut = document.getElementById("dateDebut").value;
-        const valeurFin = document.getElementById("dateFin").value;
-
-        // Récupération sécurisée au cas où filterFiliere n'existe pas dans le HTML actuel
-        const elFiliere = document.getElementById('filterFiliere');
-        const filiere = elFiliere ? elFiliere.value : '';
-
-        let resultats = toutesLesReclamations.filter(r => {
-            const matchNom = `${r.nom} ${r.prenom}`.toLowerCase().includes(nom);
-            const matchFiliere = !filiere || r.nom_filiere === filiere;
-            const matchNiveau = !niveau || r.niveau === niveau;
-            const matchStatut = !statut || r.statut === statut;
-            const matchType = !type || r.type === type;
-
-            let matchDate = true;
-            if (valeurDebut && valeurFin) {
-                const dateEl = new Date(r.date_reclamation).getTime();
-                const dateDebut = new Date(valeurDebut).getTime();
-                const dateFin = new Date(valeurFin).getTime();
-                matchDate = dateEl >= dateDebut && dateEl <= dateFin;
-            }
-
-            return matchNom && matchFiliere && matchNiveau && matchStatut && matchType && matchDate;
-        });
-
-        resultats.sort((a, b) => new Date(a.date_reclamation) - new Date(b.date_reclamation));
-        afficherDonnees(resultats);
-    };
-
-    // Attribution sécurisée des écouteurs d'événements
-    if (document.getElementById('filterNom')) {
-        document.getElementById('filterNom').addEventListener('input', filtrer);
-    }
-    
-    // On liste les filtres réels présents dans ton HTML
-    ['filterNiveau', 'filterStatut', 'filterType', 'filterFiliere'].forEach(id => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.addEventListener('change', filtrer);
-        }
-    });
-
-    if (document.getElementById('dateDebut')) document.getElementById('dateDebut').addEventListener('change', filtrer);
-    if (document.getElementById('dateFin')) document.getElementById('dateFin').addEventListener('change', filtrer);
-
-    // Correction de l'id du bouton reset : 'btnReset' au lieu de 'btnResetFilters'
-    const btnReset = document.getElementById('btnReset');
-    if (btnReset) {
-        btnReset.onclick = () => {
-            ['filterNom', 'filterNiveau', 'filterStatut', 'filterType', 'dateDebut', 'dateFin'].forEach(id => {
-                const element = document.getElementById(id);
-                if (element) element.value = '';
-            });
-            const elFiliere = document.getElementById('filterFiliere');
-            if (elFiliere) elFiliere.value = '';
-            
-            afficherDonnees(toutesLesReclamations);
-        };
-    }
-}
-</script>
+<footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+<script src="pagination.js"></script>
 <script src="nav-mobile.js" defer></script>
 <script src="admin-gestion.js" defer></script>
 </body>

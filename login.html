@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IUA Claim – Connexion</title>
+    <title>Claim Back – Connexion</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
@@ -158,6 +158,25 @@
             font-size: 1rem;
         }
 
+        .input-group input.has-toggle { padding-right: 56px; }
+
+        .toggle-pass {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px; height: 40px;
+            border: none; background: transparent;
+            border-radius: 50%;
+            color: var(--text-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: .2s;
+        }
+        .toggle-pass:hover { color: var(--blue); background: rgba(33,150,243,0.08); }
+        .toggle-pass:focus-visible { outline: 3px solid rgba(33,150,243,.55); }
+
         .btn-connect {
             width: 100%;
             padding: 17px;
@@ -248,8 +267,8 @@
 
     <!-- GAUCHE -->
     <div class="left-panel">
-        <div class="brand">IUA Claim</div>
-        <div class="tagline">IUA Claim, simplifiez vos réclamations</div>
+        <div class="brand">Claim Back</div>
+        <div class="tagline">Claim Back, simplifiez vos réclamations</div>
         <!-- Illustration SVG inline -->
         <svg class="illustration" viewBox="0 0 300 260" fill="none" xmlns="http://www.w3.org/2000/svg">
             <!-- Fusée -->
@@ -289,7 +308,7 @@
     <!-- DROITE -->
     <div class="right-panel">
         <div class="form-box">
-            <h2>IUA Claim</h2>
+            <h2>Claim Back</h2>
 
             <div class="msg-error" id="errMsg">Identifiants incorrects. Réessayez.</div>
 
@@ -300,7 +319,8 @@
                 </div>
                 <div class="input-group">
                     <i class="fa-solid fa-id-card icon"></i>
-                    <input type="text" id="matricule" placeholder="Matricule IUA" required>
+                    <input type="password" id="matricule" class="has-toggle" placeholder="Matricule IUA" required autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <button type="button" class="toggle-pass" id="toggleMatricule" aria-label="Afficher le matricule" aria-pressed="false"><i class="fa-solid fa-eye"></i></button>
                 </div>
                 <button type="submit" class="btn-connect" id="btnSubmit">SE CONNECTER</button>
             </form>
@@ -311,6 +331,18 @@
     </div>
  
     <script>
+        // Matricule masqué comme un mot de passe, avec un bouton pour l'afficher
+        const champMatricule = document.getElementById('matricule');
+        const boutonOeil = document.getElementById('toggleMatricule');
+        boutonOeil.addEventListener('click', () => {
+            const visible = champMatricule.type === 'password';
+            champMatricule.type = visible ? 'text' : 'password';
+            boutonOeil.setAttribute('aria-pressed', String(visible));
+            boutonOeil.setAttribute('aria-label', visible ? 'Masquer le matricule' : 'Afficher le matricule');
+            boutonOeil.querySelector('i').className = visible ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+            champMatricule.focus();
+        });
+
         const form = document.getElementById('Form');
         const errMsg = document.getElementById('errMsg');
         const btn = document.getElementById('btnSubmit');
@@ -322,7 +354,7 @@
             btn.disabled = true;
 
             const data = {
-                matricule: document.getElementById('matricule').value,
+                matricule: document.getElementById('matricule').value.trim(),
                 email: document.getElementById('email').value
             };
 

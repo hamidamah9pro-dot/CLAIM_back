@@ -34,3 +34,46 @@ select.form-control:disabled { opacity: .6; cursor: not-allowed; }
     .input-group .form-control { flex-basis: 100%; }
     .input-group .btn { flex: 1 1 auto; min-height: 44px; }
 }
+
+/* ── Listes (CRUD) ── */
+.cell-vide { text-align: center; color: var(--text-muted); padding: 30px !important; }
+.count-pill {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 28px; height: 24px; padding: 0 9px; margin-left: 6px;
+    border-radius: var(--radius-pill); background: var(--blue-light); color: var(--blue-mid);
+    font-size: .78rem; font-weight: 800;
+}
+.filter-bar .btn-primary { white-space: nowrap; }
+.filter-bar .btn-reset { align-self: stretch; }
+.cell-sub { display: block; margin-top: 2px; font-size: .78rem; font-weight: 600; color: var(--text-muted); }
+.row-actions { display: flex; gap: 8px; flex-wrap: nowrap; }
+.row-actions .btn { padding: 7px 12px; }
+.btn-danger-solid { background: var(--danger); color: #fff; box-shadow: 0 4px 12px rgba(244,67,54,.3); }
+.btn-danger-solid:hover { background: #d32f2f; }
+.btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+/* ── Fenêtres ── */
+.modal-form { max-width: 640px; }
+.modal-form .form-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.modal-confirm { max-width: 460px; }
+.modal-confirm p { font-weight: 600; line-height: 1.6; }
+.confirm-avert {
+    margin-top: 12px; padding: 12px 14px; border-radius: var(--radius-sm);
+    background: rgba(255,193,7,.15); color: #92400e; font-size: .88rem; font-weight: 700;
+}
+.confirm-avert[hidden] { display: none; }
+
+/* ── Notification ── */
+.toast {
+    position: fixed; right: 20px; bottom: 20px; z-index: 300; max-width: min(420px, calc(100vw - 40px));
+    padding: 14px 18px; border-radius: var(--radius-sm);
+    background: var(--blue-dark); color: #fff; font-weight: 700; font-size: .9rem; line-height: 1.5;
+    box-shadow: var(--shadow-lg);
+}
+.toast[hidden] { display: none; }
+.toast.is-err { background: #b71c1c; }
+@media (max-width: 768px) {
+    .toast { left: 16px; right: 16px; max-width: none; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    .row-actions { width: 100%; }
+    .row-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+}

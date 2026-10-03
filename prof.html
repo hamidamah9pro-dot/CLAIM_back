@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Professeur – IUA Claim</title>
+    <title>Professeur – Claim Back</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
     <link rel="stylesheet" href="responsive.css">
@@ -13,7 +13,7 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-logo"> IUA Claim</div>
+        <div class="sidebar-logo"> Claim Back</div>
         <nav class="sidebar-nav">
             <a class="nav-item active" href="prof.html"><i class="fa-solid fa-chalkboard-user"></i> Réclamations</a>
             <div style="display: none;" class="sidebar-section-label">Gestion</div>
@@ -32,7 +32,7 @@
 
         <div class="mobile-bar">
             <button class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
-            <span class="mobile-bar-title">IUA Claim</span>
+            <span class="mobile-bar-title">Claim Back</span>
         </div>
 
         <div class="topbar">
@@ -120,6 +120,7 @@
                     </tbody>
                 </table>
             </div>
+            <div class="pagination-container" id="pgProf" hidden></div>
         </div>
 
     </main>
@@ -164,6 +165,7 @@
     </div>
 </div>
  <footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+<script src="pagination.js"></script>
 <script>
 let toutesLesReclamations = [];
 
@@ -178,44 +180,46 @@ async function chargerReclamations() {
     try {
         const res = await fetch('api/reclamations/get_reclamations.php', { credentials:'include' });
         const data = await res.json();
+        if (!data.error && !Array.isArray(data)) { window.location.href = 'login_prof.html'; return; }
         if (data.error) { tbody.innerHTML=`<tr><td colspan="9" style="color:red;text-align:center">Erreur : ${data.error}</td></tr>`; return; }
         toutesLesReclamations = data;
         remplirOptionsFiliere(data);
-        afficherDonnees(toutesLesReclamations);
+        appliquerFiltres();
     } catch(err) {
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--danger);">Erreur serveur.</td></tr>';
     }
 }
 
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paginateur = new Paginateur('pgProf', { taille: 10, onChange: () => appliquerFiltres() });
+
 function afficherDonnees(liste) {
     const tbody = document.getElementById('reclamation_body');
-    let pending=0;
-    if (liste.length===0) {
+    const pending = liste.filter(r => r.statut === 'EN_ATTENTE').length;
+    document.getElementById('count_total').textContent = liste.length;
+    document.getElementById('count_pending').textContent = pending;
+
+    const page = paginateur.decouper(liste);
+    if (page.length === 0) {
         tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px;">Aucune réclamation</td></tr>';
-        document.getElementById('count_total').textContent=0;
-        document.getElementById('count_pending').textContent=0;
         return;
     }
-    tbody.innerHTML = liste.map(r => {
-        if(r.statut==='EN_ATTENTE') pending++;
+    tbody.innerHTML = page.map(r => {
         const typeBadge = r.type==='EXAMEN' ? `<span class="badge badge-purple">Examen</span>` : `<span class="badge badge-blue">Note</span>`;
         const statBadge = r.statut==='EN_ATTENTE' ? 'badge-warning' : r.statut==='ACCEPTEE' ? 'badge-success' : 'badge-danger';
         const noteBg = r.note_actuelle < 10 ? 'badge-danger' : 'badge-success';
-        const d = btoa(unescape(encodeURIComponent(JSON.stringify(r))));
         return `<tr>
-            <td class="cell-main" data-label="Étudiant"><strong>${r.nom} ${r.prenom}</strong></td>
-            <td data-label="Niveau">${r.niveau}</td>
-            <td data-label="Filière">${r.nom_filiere}</td>
-            <td data-label="Matière"><span class="badge badge-blue">${r.matiere}</span></td>
-            <td data-label="Note"><span class="badge ${noteBg}">${r.note_actuelle}</span></td>
+            <td class="cell-main" data-label="Étudiant"><strong>${esc(r.nom)} ${esc(r.prenom)}</strong></td>
+            <td data-label="Niveau">${esc(r.niveau)}</td>
+            <td data-label="Filière">${esc(r.nom_filiere)}</td>
+            <td data-label="Matière"><span class="badge badge-blue">${esc(r.matiere)}</span></td>
+            <td data-label="Note"><span class="badge ${noteBg}">${esc(r.note_actuelle)}</span></td>
             <td data-label="Type">${typeBadge}</td>
-            <td data-label="Date">${r.date_reclamation}</td>
-            <td data-label="Statut"><span class="badge ${statBadge}">${r.statut}</span></td>
-            <td class="cell-action"><button onclick="openModalTest('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i> Traiter</button></td>
+            <td data-label="Date">${esc(r.date_reclamation)}</td>
+            <td data-label="Statut"><span class="badge ${statBadge}">${esc(r.statut)}</span></td>
+            <td class="cell-action"><button onclick="openModalById(${Number(r.id)})" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i> Traiter</button></td>
         </tr>`;
     }).join('');
-    document.getElementById('count_total').textContent = liste.length;
-    document.getElementById('count_pending').textContent = pending;
 }
 
 function remplirOptionsFiliere(data) {
@@ -225,8 +229,9 @@ function remplirOptionsFiliere(data) {
     filieres.forEach(f => { if(f) { const o=document.createElement('option'); o.value=f; o.textContent=f; sel.appendChild(o); }});
 }
 
-function openModalTest(enc) {
-    const r = JSON.parse(decodeURIComponent(escape(atob(enc))));
+function openModalById(id) {
+    const r = toutesLesReclamations.find(x => Number(x.id) === id);
+    if (!r) return;
     document.getElementById('modalStudentName').innerText = `${r.nom} ${r.prenom} (${r.nom_filiere})`;
     document.getElementById('modalSubject').innerText = r.matiere;
     document.getElementById('modalMessage').innerText = r.motif;
@@ -295,48 +300,44 @@ async function chargerSession() {
     } catch(err) {}
 }
 
+function appliquerFiltres() {
+    const nom = document.getElementById('filterNom').value.toLowerCase();
+    const filiere = document.getElementById('filterFiliere').value;
+    const niveau = document.getElementById('filterNiveau').value;
+    const statut = document.getElementById('filterStatut').value;
+    const type = document.getElementById('filterType').value;
+    const valeurDebut = document.getElementById('dateDebut').value;
+    const valeurFin = document.getElementById('dateFin').value;
+    const debut = valeurDebut ? new Date(valeurDebut + 'T00:00:00') : null;
+    const fin = valeurFin ? new Date(valeurFin + 'T23:59:59.999') : null;
+
+    const resultats = toutesLesReclamations.filter(r => {
+        if (!`${r.nom} ${r.prenom}`.toLowerCase().includes(nom)) return false;
+        if (filiere && r.nom_filiere !== filiere) return false;
+        if (niveau && r.niveau !== niveau) return false;
+        if (statut && r.statut !== statut) return false;
+        if (type && r.type !== type) return false;
+        const d = new Date(String(r.date_reclamation).replace(' ', 'T'));
+        if (debut && d < debut) return false;
+        if (fin && d > fin) return false;
+        return true;
+    });
+
+    resultats.sort((a, b) => new Date(String(a.date_reclamation).replace(' ', 'T')) - new Date(String(b.date_reclamation).replace(' ', 'T')));
+    afficherDonnees(resultats);
+}
+
 function configurerFiltres() {
-    const filtrer = () => {
-        const nom = document.getElementById('filterNom').value.toLowerCase();
-        const filiere = document.getElementById('filterFiliere').value;
-        const niveau = document.getElementById('filterNiveau').value;
-        const statut = document.getElementById('filterStatut').value;
-        const type = document.getElementById('filterType').value;
-        const valeurDebut = document.getElementById("dateDebut").value;
-        const valeurFin = document.getElementById("dateFin").value;
-
-        let resultats = toutesLesReclamations.filter(r => {
-            const matchNom = `${r.nom} ${r.prenom}`.toLowerCase().includes(nom);
-            const matchFiliere = !filiere || r.nom_filiere === filiere;
-            const matchNiveau = !niveau || r.niveau === niveau;
-            const matchStatut = !statut || r.statut === statut;
-            const matchType = !type || r.type === type;
-
-            let matchDate = true;
-            if (valeurDebut && valeurFin) {
-                const dateEl = new Date(r.date_reclamation).getTime();
-                const dateDebut = new Date(valeurDebut).getTime();
-                const dateFin = new Date(valeurFin).getTime();
-                matchDate = dateEl >= dateDebut && dateEl <= dateFin;
-            }
-
-            return matchNom && matchFiliere && matchNiveau && matchStatut && matchType && matchDate;
-        });
-
-        resultats.sort((a, b) => new Date(a.date_reclamation) - new Date(b.date_reclamation));
-        afficherDonnees(resultats);
-    };
+    const filtrer = () => { paginateur.reset(); appliquerFiltres(); };
 
     document.getElementById('filterNom').addEventListener('input', filtrer);
-    ['filterFiliere', 'filterNiveau', 'filterStatut', 'filterType'].forEach(id => {
+    ['filterFiliere', 'filterNiveau', 'filterStatut', 'filterType', 'dateDebut', 'dateFin'].forEach(id => {
         document.getElementById(id).addEventListener('change', filtrer);
     });
-    document.getElementById('dateDebut').addEventListener('change', filtrer);
-    document.getElementById('dateFin').addEventListener('change', filtrer);
 
     document.getElementById('btnResetFilters').onclick = () => {
         ['filterNom', 'filterFiliere', 'filterNiveau', 'filterStatut', 'filterType', 'dateDebut', 'dateFin'].forEach(id => document.getElementById(id).value = '');
-        afficherDonnees(toutesLesReclamations);
+        filtrer();
     };
 }
 </script>
