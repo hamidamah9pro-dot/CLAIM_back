@@ -171,7 +171,12 @@ async function chargerReclamations() {
     try {
         const res = await fetch('api/reclamations/get_reclamations.php', { credentials:'include' });
         const data = await res.json();
-        if (data.error) { tbody.innerHTML=`<tr><td colspan="8" style="color:red;text-align:center">Erreur : ${data.error}</td></tr>`; return; }
+        if (data.error || data.message) { 
+            tbody.innerHTML=`<tr><td colspan="8" style="color:red;text-align:center">Erreur : ${data.error}</td></tr>`;
+            alert("Session expirée"); 
+            window.location.href='login_prof.html'; 
+            return; 
+            }
         toutesLesReclamations = data;
         remplirOptionsFiliere(data);
         afficherDonnees(toutesLesReclamations);

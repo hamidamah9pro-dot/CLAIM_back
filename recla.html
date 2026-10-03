@@ -342,6 +342,11 @@ async function chargerMatieres() {
     try {
         const res = await fetch('api/matieres/get_by_student.php', { credentials: 'include' });
         const matieres = await res.json();
+        if (matieres.error || matieres.message) { 
+            alert("Session expirée"); 
+            window.location.href='login_student.html'; 
+            return; 
+        }
         const sel = document.getElementById('matiere_id');
         sel.innerHTML = '<option value="">-- Choisissez une matière --</option>';
         matieres.forEach(m => {
