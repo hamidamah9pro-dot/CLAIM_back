@@ -43,7 +43,7 @@ try {
         $_SESSION['niveau'] = $user['niveau'];
         $_SESSION['role'] = 'etudiant';
         
-        echo json_encode(["success" => true, "redirect" => "/reclamations"]);
+        echo json_encode(["success" => true, "redirect" => "recla.html"]);
         exit;
     }
 

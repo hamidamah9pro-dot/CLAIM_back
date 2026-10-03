@@ -22,7 +22,7 @@ try {
 
         echo json_encode([
             "success" => true,
-            "redirect" => "/admin"
+            "redirect" => "admin.html"
         ]);
     } else {
         echo json_encode(["success" => false, "message" => "Identifiants Admin incorrects"]);

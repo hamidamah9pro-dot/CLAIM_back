@@ -36,7 +36,7 @@ if ($user) {
     echo json_encode([
         "success" => true,
         "message" => "Connexion réussie",
-        "redirect" => "/reclamations" // indiquer au JS la page de redirection
+        "redirect" => "recla.html" // indiquer au JS la page de redirection
     ]);
 } else {
     echo json_encode([
