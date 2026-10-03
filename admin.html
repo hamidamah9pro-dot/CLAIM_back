@@ -237,7 +237,7 @@ function ouvrirModal(enc) {
     if (r.fichiers) {
         pjZone.style.display = 'block';
         const ext = r.fichiers.split('.').pop().toLowerCase();
-        const url = `api/uploads/${r.fichiers}`;
+        const url = `api/reclamations/fichier.php?f=${encodeURIComponent(r.fichiers)}`;
         if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
             pjContenu.innerHTML = `<img src="${url}" style="max-width:100%;border-radius:8px;border:1px solid #eee;">`;
         } else {

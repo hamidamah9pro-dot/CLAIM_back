@@ -1,0 +1,87 @@
+<?php
+/**
+ * Stockage des pièces jointes dans Supabase Storage (bucket).
+ *
+ * Variables d'environnement (Render > Environment) :
+ *   SUPABASE_URL          ex. https://xxxxxxxx.supabase.co
+ *   SUPABASE_BUCKET       nom du bucket (par défaut : reclamations)
+ *   SUPABASE_SERVICE_KEY  clé SECRÈTE (service_role / sb_secret_...) — jamais dans le HTML ni sur GitHub
+ */
+
+function supabaseConfig() {
+    $url = rtrim(getenv('SUPABASE_URL') ?: '', '/');
+    return [
+        'url'    => $url,
+        'bucket' => getenv('SUPABASE_BUCKET') ?: 'reclamations',
+        'key'    => getenv('SUPABASE_SERVICE_KEY') ?: '',
+    ];
+}
+
+function supabaseHeaders($key, array $extra = []) {
+    $h = ["apikey: {$key}"];
+    // Anciennes clés (JWT "eyJ...") : aussi en Bearer. Nouvelles clés "sb_secret_..." : apikey seul.
+    if (strpos($key, 'eyJ') === 0) { $h[] = "Authorization: Bearer {$key}"; }
+    return array_merge($h, $extra);
+}
+
+/** URL publique d'un fichier du bucket (bucket en mode "Public"). */
+function supabasePublicUrl($fileName) {
+    $c = supabaseConfig();
+    return "{$c['url']}/storage/v1/object/public/{$c['bucket']}/" . rawurlencode($fileName);
+}
+
+/**
+ * Envoie un fichier vers le bucket.
+ * @return string|false URL publique en cas de succès, false sinon (détail dans les logs Render)
+ */
+function uploadToSupabaseStorage($filePath, $fileName, $mimeType) {
+    $c = supabaseConfig();
+    if ($c['url'] === '' || $c['key'] === '') {
+        error_log("Supabase Storage: SUPABASE_URL ou SUPABASE_SERVICE_KEY manquant.");
+        return false;
+    }
+    $data = @file_get_contents($filePath);
+    if ($data === false) {
+        error_log("Supabase Storage: fichier illisible ($filePath).");
+        return false;
+    }
+
+    $ch = curl_init("{$c['url']}/storage/v1/object/{$c['bucket']}/" . rawurlencode($fileName));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST  => 'POST',
+        CURLOPT_POSTFIELDS     => $data,
+        CURLOPT_TIMEOUT        => 30,
+        CURLOPT_HTTPHEADER     => supabaseHeaders($c['key'], [
+            "Content-Type: {$mimeType}",
+            "x-upsert: true",
+        ]),
+    ]);
+    $response = curl_exec($ch);
+    $code     = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err      = curl_error($ch);
+    curl_close($ch);
+
+    if ($code === 200 || $code === 201) {
+        return supabasePublicUrl($fileName);
+    }
+    error_log("Supabase Storage: upload refusé (HTTP $code) $err $response");
+    return false;
+}
+
+/** Supprime un fichier du bucket (nettoyage si l'insertion en base échoue). */
+function deleteFromSupabaseStorage($fileName) {
+    $c = supabaseConfig();
+    if ($c['url'] === '' || $c['key'] === '') { return false; }
+    $ch = curl_init("{$c['url']}/storage/v1/object/{$c['bucket']}/" . rawurlencode($fileName));
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CUSTOMREQUEST  => 'DELETE',
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_HTTPHEADER     => supabaseHeaders($c['key']),
+    ]);
+    curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    return $code === 200;
+}

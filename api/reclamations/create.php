@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "../config/database.php";
+require_once __DIR__ . "/supabase_storage.php";
 header("Content-Type: application/json");
 
 function reponse($success, $message) {
@@ -65,6 +66,7 @@ if (isset($_FILES['fichiers']) && $_FILES['fichiers']['error'] !== UPLOAD_ERR_NO
     $nom_fichier_final = "rec_" . uniqid() . "_" . time() . "." . $extension;
     $source_tmp  = $f['tmp_name'];
     $from_upload = true;
+    $source_mime = $mime;
 
 } elseif ($temp_session_id !== '') {
     // Le client n'envoie que l'identifiant : le chemin est reconstruit côté serveur
@@ -79,6 +81,7 @@ if (isset($_FILES['fichiers']) && $_FILES['fichiers']['error'] !== UPLOAD_ERR_NO
     $nom_fichier_final = "rec_" . uniqid() . "_" . time() . ".jpg";
     $source_tmp  = $temp_file;
     $from_upload = false;
+    $source_mime = 'image/jpeg';
 }
 
 try {
@@ -93,18 +96,14 @@ try {
     }
     $prof_id = $prof['id'];
 
-    // 6. Déplacement définitif du fichier (tout est validé)
-    $destination = null;
+    // 6. Envoi définitif du fichier vers Supabase Storage (tout est validé)
+    $uploaded = false;
     if ($source_tmp !== null) {
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-            reponse(false, "Impossible de créer le dossier d'upload.");
+        $url = uploadToSupabaseStorage($source_tmp, $nom_fichier_final, $source_mime);
+        if ($url === false) {
+            reponse(false, "Erreur lors de l'enregistrement du fichier. Réessayez dans un instant.");
         }
-        $destination = $uploadDir . $nom_fichier_final;
-        $ok = $from_upload ? move_uploaded_file($source_tmp, $destination)
-                           : rename($source_tmp, $destination);   // uploads/temp/ -> uploads/
-        if (!$ok) {
-            reponse(false, "Erreur lors de l'enregistrement du fichier.");
-        }
+        $uploaded = true;
     }
 
     // 7. Insertion dans la table reclamation (le nom du fichier final va dans "fichiers")
@@ -119,12 +118,16 @@ try {
         $note_reclamee, $motif, $nom_fichier_final, $type
     ]);
 
-    // Échec d'insertion : on retire le fichier pour ne pas laisser d'orphelin
-    if (!$success && $destination && is_file($destination)) { unlink($destination); }
+    // Échec d'insertion : on retire le fichier du bucket pour ne pas laisser d'orphelin
+    if (!$success && $uploaded) { deleteFromSupabaseStorage($nom_fichier_final); }
+
+    // Succès : la photo temporaire du smartphone n'est plus utile
+    if ($success && !$from_upload && $source_tmp !== null && is_file($source_tmp)) { @unlink($source_tmp); }
 
     reponse($success, $success ? "Réclamation envoyée avec succès !" : "Erreur technique lors de l'enregistrement.");
 
 } catch (PDOException $e) {
-    if (!empty($destination) && is_file($destination)) { unlink($destination); }
-    reponse(false, "Erreur SQL : " . $e->getMessage());
+    if (!empty($uploaded)) { deleteFromSupabaseStorage($nom_fichier_final); }
+    error_log("create.php SQL: " . $e->getMessage());
+    reponse(false, "Erreur technique lors de l'enregistrement.");
 }
