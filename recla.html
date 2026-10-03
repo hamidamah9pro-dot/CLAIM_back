@@ -197,14 +197,14 @@
                     <textarea id="motif" class="form-control" rows="3" placeholder="Expliquez la raison de votre réclamation..." style="resize:vertical;"></textarea>
                 </div>
                 <div class="form-group" id="proof-group">
-                    <label class="form-label">Pièce jointe / Preuve (optionnel)</label>
+                    <label class="form-label">Pièce jointe / Preuve</label>
 
                     <!-- MOBILE : appareil photo direct -->
                     <div id="proof-mobile" style="display:none;">
                         <button type="button" class="btn btn-primary" id="btnTakePhoto">
                             <i class="fa-solid fa-camera"></i> Prendre une photo de ma preuve
                         </button>
-                        <div style="text-align:center;">
+                        <div style="text-align:center; display: none;">
                             <button type="button" class="proof-link" id="btnGallery">ou choisir un fichier existant</button>
                         </div>
                     </div>
@@ -212,7 +212,7 @@
                     <!-- PC : upload OU photo via smartphone (QR Code) -->
                     <div id="proof-desktop" style="display:none;">
                         <div class="proof-options">
-                            <button type="button" class="proof-option" id="optUpload">
+                            <button type="button" class="proof-option" id="optUpload" style="display: none;">
                                 <i class="fa-solid fa-laptop"></i> Téléverser un fichier depuis mon PC
                             </button>
                             <button type="button" class="proof-option" id="optSmartphone">
