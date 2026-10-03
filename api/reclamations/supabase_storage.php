@@ -9,11 +9,13 @@
  */
 
 function supabaseConfig() {
-    $url = rtrim(getenv('SUPABASE_URL') ?: '', '/');
+    $url = trim(getenv('SUPABASE_URL') ?: '');
+    // Tolère un lien collé en entier (…/storage/v1/object/public/…) : on ne garde que https://xxx.supabase.co
+    if (preg_match('#^(https?://[^/]+)#i', $url, $m)) { $url = $m[1]; }
     return [
-        'url'    => $url,
-        'bucket' => getenv('SUPABASE_BUCKET') ?: 'reclamations',
-        'key'    => getenv('SUPABASE_SERVICE_KEY') ?: '',
+        'url'    => rtrim($url, '/'),
+        'bucket' => trim(getenv('SUPABASE_BUCKET') ?: '') ?: 'reclamations',
+        'key'    => trim(getenv('SUPABASE_SERVICE_KEY') ?: ''),
     ];
 }
 
