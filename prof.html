@@ -2,16 +2,17 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Professeur – IUA Claim</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
+    <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
 <div class="layout">
 
     <!-- SIDEBAR -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
         <div class="sidebar-logo"> IUA Claim</div>
         <nav class="sidebar-nav">
             <a class="nav-item active" href="prof.html"><i class="fa-solid fa-chalkboard-user"></i> Réclamations</a>
@@ -24,9 +25,15 @@
             </button>
         </div>
     </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
     <!-- MAIN -->
     <main class="main-content">
+
+        <div class="mobile-bar">
+            <button class="menu-toggle" id="menuToggle" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><i class="fa-solid fa-bars"></i></button>
+            <span class="mobile-bar-title">IUA Claim</span>
+        </div>
 
         <div class="topbar">
             <div class="topbar-title">
@@ -83,9 +90,9 @@
 
         <!-- TABLE -->
         <div class="card">
-            <div class="card-head" style="display: flex; justify-content: space-around; gap: 50%;">
+            <div class="card-head">
             <div class="card-title"><i class="fa-solid fa-inbox"></i> Réclamations à traiter</div>
-                <div class="period_recla" style="display: flex; font-weight: 800;"><span style="transform: translateX(-1em)">De </span>
+                <div class="period_recla"><span>De</span>
                 <div class="period_content">
                     <input type="date" name="" id="dateDebut">
                     /
@@ -109,7 +116,7 @@
                         </tr>
                     </thead>
                     <tbody id="reclamation_body">
-                        <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px;">Chargement...</td></tr>
+                        <tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px;">Chargement...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -156,7 +163,7 @@
         </div>
     </div>
 </div>
- <footer style="display:flex; justify-content:center;">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+ <footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
 <script>
 let toutesLesReclamations = [];
 
@@ -171,17 +178,12 @@ async function chargerReclamations() {
     try {
         const res = await fetch('api/reclamations/get_reclamations.php', { credentials:'include' });
         const data = await res.json();
-        if (data.error || data.message) { 
-            tbody.innerHTML=`<tr><td colspan="8" style="color:red;text-align:center">Erreur : ${data.error}</td></tr>`;
-            alert("Session expirée"); 
-            window.location.href='login_prof.html'; 
-            return; 
-            }
+        if (data.error) { tbody.innerHTML=`<tr><td colspan="9" style="color:red;text-align:center">Erreur : ${data.error}</td></tr>`; return; }
         toutesLesReclamations = data;
         remplirOptionsFiliere(data);
         afficherDonnees(toutesLesReclamations);
     } catch(err) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--danger);">Erreur serveur.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--danger);">Erreur serveur.</td></tr>';
     }
 }
 
@@ -189,7 +191,7 @@ function afficherDonnees(liste) {
     const tbody = document.getElementById('reclamation_body');
     let pending=0;
     if (liste.length===0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px;">Aucune réclamation</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:30px;">Aucune réclamation</td></tr>';
         document.getElementById('count_total').textContent=0;
         document.getElementById('count_pending').textContent=0;
         return;
@@ -201,15 +203,15 @@ function afficherDonnees(liste) {
         const noteBg = r.note_actuelle < 10 ? 'badge-danger' : 'badge-success';
         const d = btoa(unescape(encodeURIComponent(JSON.stringify(r))));
         return `<tr>
-            <td><strong>${r.nom} ${r.prenom}</strong></td>
-            <td>${r.niveau}</td>
-            <td>${r.nom_filiere}</td>
-            <td><span class="badge badge-blue">${r.matiere}</span></td>
-            <td><span class="badge ${noteBg}">${r.note_actuelle}</span></td>
-            <td>${typeBadge}</td>
-            <td>${r.date_reclamation}</td>
-            <td><span class="badge ${statBadge}">${r.statut}</span></td>
-            <td><button onclick="openModalTest('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i> Traiter</button></td>
+            <td class="cell-main" data-label="Étudiant"><strong>${r.nom} ${r.prenom}</strong></td>
+            <td data-label="Niveau">${r.niveau}</td>
+            <td data-label="Filière">${r.nom_filiere}</td>
+            <td data-label="Matière"><span class="badge badge-blue">${r.matiere}</span></td>
+            <td data-label="Note"><span class="badge ${noteBg}">${r.note_actuelle}</span></td>
+            <td data-label="Type">${typeBadge}</td>
+            <td data-label="Date">${r.date_reclamation}</td>
+            <td data-label="Statut"><span class="badge ${statBadge}">${r.statut}</span></td>
+            <td class="cell-action"><button onclick="openModalTest('${d}')" class="btn btn-primary btn-sm"><i class="fa-solid fa-pen-to-square"></i> Traiter</button></td>
         </tr>`;
     }).join('');
     document.getElementById('count_total').textContent = liste.length;
@@ -338,5 +340,6 @@ function configurerFiltres() {
     };
 }
 </script>
+<script src="nav-mobile.js" defer></script>
 </body>
 </html>
