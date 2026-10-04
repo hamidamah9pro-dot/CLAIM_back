@@ -52,9 +52,8 @@
         .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 0; }
         .logo { display: flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 900; text-decoration: none; }
         .logo-mark {
-            width: 36px; height: 36px; border-radius: 11px; background: var(--blue); color: #fff;
+            width: 36px; height: 36px; border-radius: 11px; color: #fff;
             display: grid; place-items: center; font-size: .95rem;
-            box-shadow: 0 6px 16px rgba(33,150,243,.35);
         }
         nav.main-nav { display: flex; gap: 28px; }
         nav.main-nav a { text-decoration: none; font-weight: 700; font-size: .92rem; color: var(--text-muted); transition: .2s; }
@@ -95,7 +94,7 @@
         .highlight { color: var(--blue); }
         .hero p.lead { font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--text-muted); font-weight: 600; max-width: 580px; margin-bottom: 36px; }
         .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; }
-        .hero-points { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 40px; color: var(--text-muted); font-weight: 700; font-size: .9rem; }
+        .hero-points { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 40px; margin-left: 40px; color: var(--text-muted); font-weight: 700; font-size: .9rem; }
         .hero-points i { color: var(--success); margin-right: 8px; }
 
         .visual-card {
@@ -241,7 +240,7 @@
 
     <header>
         <div class="container header-inner">
-            <a href="#accueil" class="logo"><span class="logo-mark"><i class="fa-solid fa-comment-dots"></i></span> Claim Back</a>
+            <a href="#accueil" class="logo"><span class="logo-mark"><img src="favicon-32x32.png" alt=""></span> Claim Back</a>
             <nav class="main-nav" aria-label="Navigation principale">
                 <a href="#projet">Le projet</a>
                 <a href="#fonctionnement">Comment ça marche</a>
@@ -267,11 +266,6 @@
                     <a href="./login.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-arrow-right"></i> Faire une réclamation</a>
                     <a href="#fonctionnement" class="btn btn-outline btn-lg">Voir comment ça marche</a>
                 </div>
-                <div class="hero-points">
-                    <span><i class="fa-solid fa-circle-check"></i>Connexion avec email et matricule</span>
-                    <span><i class="fa-solid fa-circle-check"></i>Preuve par photo</span>
-                    <span><i class="fa-solid fa-circle-check"></i>Réponse du professeur dans l'application</span>
-                </div>
             </div>
 
             <div class="hero-visual" aria-hidden="true">
@@ -288,6 +282,11 @@
                     </div>
                     <div class="vc-reply"><i class="fa-solid fa-envelope-open-text"></i><span>Réponse du professeur : « Correction effectuée. »</span></div>
                     <div class="vc-float"><i class="fa-solid fa-bell"></i> Suivi en temps réel</div>
+                </div>
+                  <div class="hero-points">
+                    <span><i class="fa-solid fa-circle-check"></i>Connexion avec email et matricule</span>
+                    <span><i class="fa-solid fa-circle-check"></i>Preuve par photo</span>
+                    <span><i class="fa-solid fa-circle-check"></i>Réponse du professeur dans l'application</span>
                 </div>
             </div>
         </div>
@@ -459,7 +458,7 @@
                 </details>
                 <details>
                     <summary>Quels fichiers puis-je joindre comme preuve ?</summary>
-                    <p>Des images JPG ou PNG, ou un PDF, de 5 Mo au maximum. Depuis un ordinateur, vous pouvez aussi prendre la photo avec votre smartphone en scannant le QR code affiché.</p>
+                    <p>Seulement des photos prises depuis votre appareil photo. Depuis un ordinateur, vous pouvez aussi prendre la photo avec votre smartphone en scannant le QR code affiché.</p>
                 </details>
                 <details>
                     <summary>Comment savoir où en est ma réclamation ?</summary>
@@ -483,7 +482,7 @@
     <footer>
         <div class="container footer-grid">
             <div>
-                <a href="#accueil" class="logo"><span class="logo-mark"><i class="fa-solid fa-comment-dots"></i></span> Claim Back</a>
+                <a href="#accueil" class="logo"><span class="logo-mark"><img src="favicon-32x32.png" alt=""></span> Claim Back</a>
                 <p>La plateforme de réclamations de notes : simple pour les étudiants, claire pour les professeurs.</p>
             </div>
             <div>
