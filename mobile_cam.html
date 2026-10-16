@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Photo de ma preuve – Claim Back</title>
+    <title>Photos de mes preuves – Claim Back</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
         :root { --blue:#2196F3; --blue-dark:#1a2e4a; --blue-mid:#1565C0; --muted:#7a8fa6; --ok:#4CAF50; --err:#F44336; }
@@ -21,12 +21,18 @@
         .btn:active { background:var(--blue-mid); }
         .btn:disabled { opacity:.6; cursor:default; }
         .btn-ghost { background:#eef1f7; color:var(--blue-dark); margin-top:10px; }
-        #preview { display:none; width:100%; max-height:55vh; object-fit:contain; border-radius:12px;
+        .btn-success { background:var(--ok); color:#fff; margin-top:10px; }
+        #preview { display:none; width:100%; max-height:45vh; object-fit:contain; border-radius:12px;
                    border:1px solid #dde3ef; margin-bottom:16px; background:#000; }
         #actions { display:none; }
         .state-icon { font-size:3.2rem; margin-bottom:12px; }
         .ok { color:var(--ok); } .err { color:var(--err); }
         #msg { margin-top:14px; font-size:.9rem; font-weight:700; min-height:1.2em; }
+        
+        /* Galerie des photos déjà transmises */
+        #mobile-gallery { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:16px; }
+        #mobile-gallery img { width:55px; height:55px; object-fit:cover; border-radius:8px; border:2px solid var(--ok); }
+        
         input[type=file] { display:none; }
         .hidden { display:none !important; }
     </style>
@@ -35,18 +41,21 @@
 <div class="card">
     <div class="logo">Claim Back</div>
 
-    <!-- ÉTAPE 1 : prendre la photo -->
+    <!-- ÉTAPE 1 : Capture des photos -->
     <div id="stepCapture">
-        <h1>Photographiez votre preuve</h1>
-        <p class="sub">Placez le document bien à plat, dans un endroit éclairé, puis prenez la photo.</p>
+        <h1>Photographiez vos preuves</h1>
+        <p class="sub">Placez les documents bien à plat et prenez autant de photos que nécessaire.</p>
+
+        <!-- Galerie des clichés déjà envoyés -->
+        <div id="mobile-gallery"></div>
 
         <img id="preview" alt="Aperçu de la photo">
 
         <div id="firstBtn">
-            <button type="button" class="btn" id="btnCamera"><i class="fa-solid fa-camera"></i> Prendre la photo</button>
+            <button type="button" class="btn" id="btnCamera"><i class="fa-solid fa-camera"></i> Prendre une photo</button>
         </div>
         <div id="actions">
-            <button type="button" class="btn" id="btnSend"><i class="fa-solid fa-paper-plane"></i> Envoyer cette photo</button>
+            <button type="button" class="btn" id="btnSend"><i class="fa-solid fa-paper-plane"></i> Valider cette photo</button>
             <button type="button" class="btn btn-ghost" id="btnRetake"><i class="fa-solid fa-rotate-right"></i> Reprendre</button>
         </div>
 
@@ -54,11 +63,12 @@
         <div id="msg"></div>
     </div>
 
-    <!-- ÉTAPE 2 : confirmation -->
+    <!-- ÉTAPE 2 : Fin de session -->
     <div id="stepDone" class="hidden">
         <div class="state-icon ok"><i class="fa-solid fa-circle-check"></i></div>
-        <h1>Photo enregistrée !</h1>
-        <p class="sub" style="margin-bottom:0;">Vous pouvez poursuivre sur votre ordinateur.</p>
+        <h1>Toutes vos photos sont envoyées !</h1>
+        <p class="sub" style="margin-bottom:16px;">Les documents apparaissent maintenant sur votre ordinateur. Vous pouvez poursuivre la soumission de votre réclamation.</p>
+        <button type="button" class="btn btn-ghost" onclick="resetForNewPhoto()"><i class="fa-solid fa-plus"></i> Ajouter une autre photo</button>
     </div>
 
     <!-- Lien invalide -->
@@ -73,7 +83,6 @@
 const params    = new URLSearchParams(location.search);
 const sessionId = params.get('session') || '';
 
-// Le session_id doit être 32 caractères hexadécimaux (même règle que côté serveur)
 if (!/^[a-f0-9]{32}$/.test(sessionId)) {
     document.getElementById('stepCapture').classList.add('hidden');
     document.getElementById('stepInvalid').classList.remove('hidden');
@@ -83,18 +92,19 @@ const cam        = document.getElementById('cam');
 const preview    = document.getElementById('preview');
 const msg        = document.getElementById('msg');
 const btnSend    = document.getElementById('btnSend');
+const gallery    = document.getElementById('mobile-gallery');
 let   photoBlob  = null;
 let   previewUrl = null;
+let   photoCount = 0;
 
 document.getElementById('btnCamera').onclick = () => cam.click();
-document.getElementById('btnRetake').onclick = () => { msg.textContent = ''; cam.value = ''; cam.click(); };
+document.getElementById('btnRetake').onclick = () => { resetCaptureUI(); cam.click(); };
 
 function setMsg(text, isError) {
     msg.textContent = text;
     msg.style.color = isError ? 'var(--err)' : 'var(--muted)';
 }
 
-// Réduit la photo (max 1600 px, JPEG 0.85) : envoi rapide en 4G et pas de refus pour poids
 function compress(file, maxSide = 1600, quality = 0.85) {
     return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
@@ -108,7 +118,7 @@ function compress(file, maxSide = 1600, quality = 0.85) {
             URL.revokeObjectURL(url);
             c.toBlob(b => resolve(b || file), 'image/jpeg', quality);
         };
-        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); }; // repli : fichier d'origine
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
         img.src = url;
     });
 }
@@ -116,7 +126,7 @@ function compress(file, maxSide = 1600, quality = 0.85) {
 cam.addEventListener('change', async () => {
     const file = cam.files[0];
     if (!file) return;
-    setMsg('Préparation de la photo...');
+    setMsg('Traitement de la photo...');
     photoBlob = await compress(file);
 
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -141,17 +151,44 @@ btnSend.addEventListener('click', async () => {
         const res  = await fetch('api/reclamations/upload_temp_photo.php', { method: 'POST', body: fd });
         const data = await res.json();
         if (data.success) {
-            document.getElementById('stepCapture').classList.add('hidden');
-            document.getElementById('stepDone').classList.remove('hidden');
+            photoCount++;
+            
+            // Ajout de la vignette dans la mini galerie mobile
+            const thumb = document.createElement('img');
+            thumb.src = previewUrl;
+            gallery.appendChild(thumb);
+
+            setMsg(`Photo #${photoCount} envoyée avec succès !`, false);
+            
+            // Revenir à l'état prêt pour une nouvelle photo après 1 seconde
+            setTimeout(() => {
+                resetCaptureUI();
+            }, 1000);
         } else {
             setMsg(data.message || "Erreur lors de l'envoi.", true);
             btnSend.disabled = false;
         }
     } catch (e) {
-        setMsg("Connexion impossible. Vérifiez votre réseau et réessayez.", true);
+        setMsg("Connexion impossible. Vérifiez votre réseau.", true);
         btnSend.disabled = false;
     }
 });
+
+function resetCaptureUI() {
+    cam.value = '';
+    photoBlob = null;
+    preview.style.display = 'none';
+    document.getElementById('firstBtn').style.display = 'block';
+    document.getElementById('actions').style.display  = 'none';
+    btnSend.disabled = false;
+    setMsg(photoCount > 0 ? `${photoCount} photo(s) déjà envoyée(s). Vous pouvez en prendre une autre.` : '');
+}
+
+function resetForNewPhoto() {
+    document.getElementById('stepDone').classList.add('hidden');
+    document.getElementById('stepCapture').classList.remove('hidden');
+    resetCaptureUI();
+}
 </script>
 </body>
 </html>
