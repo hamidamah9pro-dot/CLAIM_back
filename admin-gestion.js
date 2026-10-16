@@ -541,24 +541,7 @@
         $('mNoteReclamee').textContent = r.note_reclamee;
         $('mMotif').textContent = r.motif || '—';
 
-        const pjZone = $('mPjZone'), pj = $('mPjContenu');
-        pj.replaceChildren();
-        if (r.fichiers) {
-            pjZone.style.display = 'block';
-            const ext = r.fichiers.split('.').pop().toLowerCase();
-            const url = 'api/reclamations/fichier.php?f=' + encodeURIComponent(r.fichiers);
-            if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(ext)) {
-                const img = document.createElement('img');
-                img.src = url; img.alt = 'Pièce jointe';
-                img.style.cssText = 'max-width:100%;border-radius:8px;border:1px solid #eee;';
-                pj.append(img);
-            } else {
-                const a = document.createElement('a');
-                a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'btn btn-ghost btn-sm';
-                a.innerHTML = '<i class="fa-solid fa-file"></i> Voir le fichier';
-                pj.append(a);
-            }
-        } else { pjZone.style.display = 'none'; }
+        rendrePiecesJointes($('mPjZone'), $('mPjContenu'), r.fichiers);
 
         const rz = $('mRetourZone');
         if (r.retour_prof && r.retour_prof.trim()) { rz.style.display = 'block'; $('mRetour').textContent = r.retour_prof; }
@@ -569,7 +552,7 @@
     function supprimerReclamation(r) {
         demanderSuppression(
             'Supprimer la réclamation de ' + r.nom + ' ' + r.prenom + ' (' + r.matiere + ') ? Cette action est définitive.',
-            'La pièce jointe éventuelle sera aussi supprimée.',
+            'Les pièces jointes éventuelles seront aussi supprimées.',
             async () => {
                 const data = await api('api/admin/delete_reclamation.php', { id: r.id });
                 if (data.success) { fermer('adminModal'); await chargerReclamations(); }

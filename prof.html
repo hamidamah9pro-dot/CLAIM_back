@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
     <link rel="stylesheet" href="responsive.css">
+    <link rel="stylesheet" href="pieces-jointes.css">
 </head>
 <body>
 <div class="layout">
@@ -166,6 +167,7 @@
 </div>
  <footer class="site-footer">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
 <script src="pagination.js"></script>
+<script src="pieces-jointes.js"></script>
 <script>
 let toutesLesReclamations = [];
 
@@ -238,18 +240,7 @@ function openModalById(id) {
     document.getElementById('modalType').innerText = r.type==='EXAMEN'?'Examen':'Note / Moyenne';
     document.getElementById('modalNotes').innerText = `${r.note_actuelle} → ${r.note_reclamee}`;
     document.getElementById('notefinale').value = r.note_reclamee;
-    const pjZone = document.getElementById('pieceJointeZone');
-    const pjContenu = document.getElementById('pieceJointeContenu');
-    if (r.fichiers) {
-        pjZone.style.display='block';
-        const ext=r.fichiers.split('.').pop().toLowerCase();
-        const url=`api/reclamations/fichier.php?f=${encodeURIComponent(r.fichiers)}`;
-        if (['jpg','jpeg','png','gif','webp'].includes(ext)) {
-            pjContenu.innerHTML=`<img src="${url}" style="max-width:100%;border-radius:8px;border:1px solid #eee;">`;
-        } else {
-            pjContenu.innerHTML=`<a href="${url}" target="_blank" class="btn btn-ghost btn-sm"><i class="fa-solid fa-file"></i> Voir le fichier</a>`;
-        }
-    } else { pjZone.style.display='none'; }
+    rendrePiecesJointes(document.getElementById('pieceJointeZone'), document.getElementById('pieceJointeContenu'), r.fichiers);
     document.getElementById('reclamationModal').style.display='flex';
     window.currentReclamationId = r.id;
 }

@@ -200,7 +200,7 @@
                     <textarea id="motif" class="form-control" rows="3" placeholder="Expliquez la raison de votre réclamation..." style="resize:vertical;"></textarea>
                 </div>
              <div class="form-group" id="proof-group">
-                    <label class="form-label">Pièces jointes / Preuves (Plusieurs photos autorisées)</label>
+                    <label class="form-label">Pièces jointes / Preuves (jusqu'à 5 fichiers : JPG, PNG, PDF)</label>
 
                     <!-- MOBILE : appareil photo direct -->
                     <div id="proof-mobile" style="display:none;">
@@ -372,6 +372,7 @@ const MOBILE_CAM_URL_OVERRIDE = '';
 const MAX_SIZE       = 5 * 1024 * 1024; // 5 Mo
 const POLL_INTERVAL  = 2000;            // vérification toutes les 2 s
 const POLL_TIMEOUT   = 10 * 60 * 1000;   // le QR Code expire après 10 min
+const MAX_FILES      = 5;                // même limite que le serveur (PJ_MAX_FICHIERS)
 
 const inputFile   = document.getElementById('fichiers');
 const inputCamera = document.getElementById('fichiers_camera');
@@ -379,6 +380,11 @@ const previewBox  = document.getElementById('proof-preview');
 
 let selectedFiles  = []; // Liste des fichiers choisis localement (upload PC ou caméra mobile)
 let qrServerPhotos = []; // Liste des URLs des photos reçues depuis le smartphone via QR Code
+let qrRemoved      = new Set(); // Photos QR retirées par l'étudiant (sinon le polling les remet)
+
+// Nom de fichier d'une photo QR : "api/uploads/temp/TEMP_x.jpg?t=123" -> "TEMP_x.jpg"
+function qrBasename(url) { return String(url).split('?')[0].split('/').pop(); }
+function totalPieces()   { return selectedFiles.length + qrServerPhotos.length; }
 let tempSessionId  = null; 
 let pollTimer      = null;
 let pollStart      = 0;
@@ -484,6 +490,7 @@ function removeLocalFile(index) {
 }
 
 function removeQrPhoto(index) {
+    qrRemoved.add(qrBasename(qrServerPhotos[index]));
     qrServerPhotos.splice(index, 1);
     const countElem = document.getElementById('qr-count');
     if (countElem) countElem.innerText = `(${qrServerPhotos.length} reçue(s))`;
@@ -498,6 +505,7 @@ function clearProof() {
     stopPolling();
     selectedFiles = [];
     qrServerPhotos = [];
+    qrRemoved = new Set();
     tempSessionId = null;
     inputFile.value = '';
     inputCamera.value = '';
@@ -527,13 +535,17 @@ async function handleLocalFiles(fileList, fromCamera) {
             continue;
         }
 
+        if (totalPieces() >= MAX_FILES) {
+            alert(`Maximum ${MAX_FILES} pièces jointes par réclamation.`);
+            break;
+        }
         selectedFiles.push(file);
     }
     renderAllPreviews();
 }
 
-inputFile.addEventListener('change',   () => handleLocalFiles(inputFile.files, false));
-inputCamera.addEventListener('change', () => handleLocalFiles(inputCamera.files, true));
+inputFile.addEventListener('change',   async () => { await handleLocalFiles(inputFile.files, false);   inputFile.value = ''; });
+inputCamera.addEventListener('change', async () => { await handleLocalFiles(inputCamera.files, true); inputCamera.value = ''; });
 
 // ----- Synchronisation QR Code (PC -> Smartphone) -----
 function startQrFlow() {
@@ -576,12 +588,12 @@ async function pollTempPhoto(sid) {
         
         // Mise à jour de la liste des photos reçues
         if (data.photos && Array.isArray(data.photos)) {
-            qrServerPhotos = data.photos;
+            qrServerPhotos = data.photos.filter(u => !qrRemoved.has(qrBasename(u)));
             const countElem = document.getElementById('qr-count');
             if (countElem) countElem.innerText = `(${qrServerPhotos.length} reçue(s))`;
             renderAllPreviews();
         } else if (data.found && data.temp_path) {
-            if (!qrServerPhotos.includes(data.temp_path)) {
+            if (!qrRemoved.has(qrBasename(data.temp_path)) && !qrServerPhotos.includes(data.temp_path)) {
                 qrServerPhotos.push(data.temp_path);
                 renderAllPreviews();
             }
@@ -612,6 +624,10 @@ function initProof() {
 document.getElementById('reclamationForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    if (totalPieces() > MAX_FILES) {
+        alert(`Maximum ${MAX_FILES} pièces jointes par réclamation. Retirez-en ${totalPieces() - MAX_FILES}.`);
+        return;
+    }
     if (tempSessionId && qrServerPhotos.length === 0 && selectedFiles.length === 0) {
         if (!confirm("Aucune photo reçue depuis le smartphone. Envoyer la réclamation sans pièce jointe ?")) return;
     }
@@ -631,6 +647,7 @@ document.getElementById('reclamationForm').addEventListener('submit', async (e) 
     // Transmission de l'identifiant de la session QR Code si utilisée
     if (tempSessionId && qrServerPhotos.length > 0) {
         fd.append('temp_session_id', tempSessionId);
+        qrServerPhotos.forEach(u => fd.append('temp_keep[]', qrBasename(u))); // seulement celles non retirées
     }
 
     try {

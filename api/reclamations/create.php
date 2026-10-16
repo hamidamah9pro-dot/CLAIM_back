@@ -2,6 +2,7 @@
 session_start();
 require_once "../config/database.php";
 require_once __DIR__ . "/supabase_storage.php";
+require_once __DIR__ . "/pieces_jointes.php";
 header("Content-Type: application/json");
 
 function reponse($success, $message) {
@@ -20,7 +21,7 @@ $note_actuelle    = $_POST['note_actuelle'] ?? null;
 $note_reclamee    = $_POST['note_reclamee'] ?? null;
 $motif            = $_POST['motif'] ?? null;
 $type             = $_POST['type'] ?? 'NOTE'; // 'NOTE' ou 'EXAMEN'
-$temp_session_id  = $_POST['temp_session_id'] ?? ''; // photo prise via smartphone (flux QR Code)
+$temp_session_id  = $_POST['temp_session_id'] ?? ''; // photos prises via smartphone (flux QR Code)
 
 $utilisateur_id = $_SESSION['etudiant_id'];
 $niveau         = $_SESSION['niveau'] ?? 'NON_DEFINI';
@@ -32,56 +33,74 @@ if (!$matiere_id || $note_actuelle === null || $note_actuelle === '' ||
 }
 if (!in_array($type, ['NOTE', 'EXAMEN'], true)) { $type = 'NOTE'; }
 
-// 4. Pièce jointe (optionnelle) : deux sources possibles
-//    a) fichier envoyé directement ($_FILES['fichiers'])  -> PC (upload) ou mobile (caméra)
-//    b) photo temporaire prise par smartphone (temp_session_id) -> déplacée depuis uploads/temp/
+// 4. Pièces jointes (optionnelles, plusieurs possibles) : deux sources qui peuvent se cumuler
+//    a) fichiers envoyés directement ($_FILES['fichiers'] / 'fichiers[]') -> PC (upload) ou mobile (caméra)
+//    b) photos temporaires prises par smartphone (temp_session_id) -> lues depuis uploads/temp/
 $uploadDir = __DIR__ . "/../uploads/";
 $tempDir   = $uploadDir . "temp/";
-$nom_fichier_final = null;
-$source_tmp  = null;   // chemin source à déplacer
-$from_upload = false;  // true = move_uploaded_file, false = rename (fichier temp)
+$sources   = [];   // chaque entrée : ['path' => ..., 'ext' => ..., 'mime' => ..., 'temp' => bool]
+$sidTemp   = null; // identifiant de session QR valide (sert au nettoyage final)
 
-if (isset($_FILES['fichiers']) && $_FILES['fichiers']['error'] !== UPLOAD_ERR_NO_FILE) {
-    $f = $_FILES['fichiers'];
+// 4a. Fichiers envoyés directement
+foreach (pjFichiersEnvoyes('fichiers') as $f) {
+    $label = $f['name'] !== '' ? "« " . $f['name'] . " » : " : "";
 
     if ($f['error'] !== UPLOAD_ERR_OK) {
-        reponse(false, ($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE)
-            ? "Le fichier est trop volumineux."
-            : "Erreur lors de l'envoi du fichier.");
+        reponse(false, $label . (($f['error'] === UPLOAD_ERR_INI_SIZE || $f['error'] === UPLOAD_ERR_FORM_SIZE)
+            ? "fichier trop volumineux."
+            : "erreur lors de l'envoi du fichier."));
     }
     if ($f['size'] > 5 * 1024 * 1024) {
-        reponse(false, "Le fichier dépasse la taille maximale de 5 Mo.");
+        reponse(false, $label . "le fichier dépasse la taille maximale de 5 Mo.");
     }
 
     $extension = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
     if (!in_array($extension, ['jpg', 'jpeg', 'png', 'pdf'], true)) {
-        reponse(false, "Format non autorisé. Formats acceptés : JPG, PNG, PDF.");
+        reponse(false, $label . "format non autorisé. Formats acceptés : JPG, PNG, PDF.");
     }
 
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     if (!in_array($mime, ['image/jpeg', 'image/png', 'application/pdf'], true)) {
-        reponse(false, "Le contenu du fichier n'est pas valide (JPG, PNG ou PDF attendu).");
+        reponse(false, $label . "le contenu du fichier n'est pas valide (JPG, PNG ou PDF attendu).");
     }
 
-    $nom_fichier_final = "rec_" . uniqid() . "_" . time() . "." . $extension;
-    $source_tmp  = $f['tmp_name'];
-    $from_upload = true;
-    $source_mime = $mime;
+    $sources[] = ['path' => $f['tmp_name'], 'ext' => $extension, 'mime' => $mime, 'temp' => false];
+}
 
-} elseif ($temp_session_id !== '') {
-    // Le client n'envoie que l'identifiant : le chemin est reconstruit côté serveur
+// 4b. Photos du smartphone (session QR Code)
+if ($temp_session_id !== '') {
+    // Le client n'envoie que l'identifiant : les chemins sont reconstruits côté serveur
     if (!preg_match('/^[a-f0-9]{32}$/', $temp_session_id)) {
         reponse(false, "Identifiant de photo temporaire invalide.");
     }
-    $temp_file = $tempDir . "TEMP_" . $temp_session_id . ".jpg";
-    if (!is_file($temp_file)) {
-        reponse(false, "La photo du smartphone est introuvable ou a expiré. Veuillez la reprendre.");
+    $sidTemp = $temp_session_id;
+
+    // Toutes les photos de la session (+ ancien nom unique pour compatibilité)
+    $toutes = glob($tempDir . 'TEMP_' . $sidTemp . '_*.jpg') ?: [];
+    if (is_file($tempDir . 'TEMP_' . $sidTemp . '.jpg')) { $toutes[] = $tempDir . 'TEMP_' . $sidTemp . '.jpg'; }
+
+    // L'étudiant a pu retirer certaines photos dans l'aperçu : le client envoie celles à conserver (temp_keep[])
+    if (isset($_POST['temp_keep']) && is_array($_POST['temp_keep'])) {
+        $garder = array_map('basename', array_map('strval', $_POST['temp_keep']));
+        $toutes = array_values(array_filter($toutes, fn($p) => in_array(basename($p), $garder, true)));
     }
 
-    $nom_fichier_final = "rec_" . uniqid() . "_" . time() . ".jpg";
-    $source_tmp  = $temp_file;
-    $from_upload = false;
-    $source_mime = 'image/jpeg';
+    if (empty($toutes) && empty($sources)) {
+        reponse(false, "Les photos du smartphone sont introuvables ou ont expiré. Veuillez les reprendre.");
+    }
+    foreach ($toutes as $p) {
+        $sources[] = ['path' => $p, 'ext' => 'jpg', 'mime' => 'image/jpeg', 'temp' => true];
+    }
+}
+
+if (count($sources) > PJ_MAX_FICHIERS) {
+    reponse(false, "Maximum " . PJ_MAX_FICHIERS . " pièces jointes par réclamation (vous en avez " . count($sources) . ").");
+}
+
+$uploades = []; // noms déjà envoyés dans le bucket (pour pouvoir annuler en cas d'erreur)
+
+function annulerUploads(array $noms) {
+    foreach ($noms as $nom) { deleteFromSupabaseStorage($nom); }
 }
 
 try {
@@ -96,17 +115,20 @@ try {
     }
     $prof_id = $prof['id'];
 
-    // 6. Envoi définitif du fichier vers Supabase Storage (tout est validé)
-    $uploaded = false;
-    if ($source_tmp !== null) {
-        $url = uploadToSupabaseStorage($source_tmp, $nom_fichier_final, $source_mime);
+    // 6. Envoi définitif des fichiers vers Supabase Storage (tout est validé)
+    //    Si un seul envoi échoue, on retire ceux déjà envoyés : tout ou rien.
+    $base = "rec_" . uniqid() . "_" . time();
+    foreach ($sources as $i => $s) {
+        $nom = $base . "_" . $i . "." . $s['ext'];
+        $url = uploadToSupabaseStorage($s['path'], $nom, $s['mime']);
         if ($url === false) {
-            reponse(false, "Erreur lors de l'enregistrement du fichier. Réessayez dans un instant.");
+            annulerUploads($uploades);
+            reponse(false, "Erreur lors de l'enregistrement d'un fichier. Réessayez dans un instant.");
         }
-        $uploaded = true;
+        $uploades[] = $nom;
     }
 
-    // 7. Insertion dans la table reclamation (le nom du fichier final va dans "fichiers")
+    // 7. Insertion dans la table reclamation (noms séparés par des virgules dans "fichiers")
     $sqlInsert = "INSERT INTO reclamation (
         utilisateur_id, prof_id, matiere_id, note_actuelle,
         note_reclamee, motif, fichiers, statut, type, date_reclamation, retour_prof
@@ -115,19 +137,21 @@ try {
     $stmtInsert = $pdo->prepare($sqlInsert);
     $success = $stmtInsert->execute([
         $utilisateur_id, $prof_id, (int)$matiere_id, $note_actuelle,
-        $note_reclamee, $motif, $nom_fichier_final ?? '', $type
+        $note_reclamee, $motif, pjChaine($uploades), $type
     ]);
 
-    // Échec d'insertion : on retire le fichier du bucket pour ne pas laisser d'orphelin
-    if (!$success && $uploaded) { deleteFromSupabaseStorage($nom_fichier_final); }
+    // Échec d'insertion : on retire les fichiers du bucket pour ne pas laisser d'orphelins
+    if (!$success) { annulerUploads($uploades); }
 
-    // Succès : la photo temporaire du smartphone n'est plus utile
-    if ($success && !$from_upload && $source_tmp !== null && is_file($source_tmp)) { @unlink($source_tmp); }
+    // Succès : les photos temporaires du smartphone (même celles retirées par l'étudiant) ne servent plus
+    if ($success && $sidTemp !== null) {
+        foreach (glob($tempDir . 'TEMP_' . $sidTemp . '*.jpg') ?: [] as $tmp) { @unlink($tmp); }
+    }
 
     reponse($success, $success ? "Réclamation envoyée avec succès !" : "Erreur technique lors de l'enregistrement.");
 
 } catch (PDOException $e) {
-    if (!empty($uploaded)) { deleteFromSupabaseStorage($nom_fichier_final); }
+    annulerUploads($uploades);
     error_log("create.php SQL: " . $e->getMessage());
     reponse(false, "Erreur technique lors de l'enregistrement.");
 }

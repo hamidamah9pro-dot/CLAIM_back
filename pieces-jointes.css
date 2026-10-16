@@ -1,0 +1,61 @@
+/* Galerie des pièces jointes (panels professeur et administrateur) */
+.pj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+}
+.pj-item {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    border: 1px solid #dde3ef;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f5f7fb;
+    text-decoration: none;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.pj-item:hover, .pj-item:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(26, 46, 74, .18);
+    outline: none;
+}
+.pj-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.pj-num {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: rgba(26, 46, 74, .85);
+    color: #fff;
+    font-size: .75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pj-doc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    color: #1a2e4a;
+    font-size: .82rem;
+    font-weight: 600;
+    text-align: center;
+}
+.pj-doc i { font-size: 1.9rem; color: #dc3545; }
+.pj-hint { display: block; margin-top: 8px; color: #6c757d; }
+@media (max-width: 480px) {
+    .pj-grid { grid-template-columns: repeat(2, 1fr); }
+}

@@ -59,7 +59,7 @@ CREATE TABLE reclamation (
   note_actuelle    numeric(5,2) NOT NULL,
   note_reclamee    numeric(5,2) NOT NULL,
   motif            text NOT NULL,
-  fichiers         varchar(50) NOT NULL,
+  fichiers         text NOT NULL,  -- un ou plusieurs noms de fichiers séparés par des virgules
   statut           varchar(20) DEFAULT 'EN_ATTENTE' CHECK (statut IN ('EN_ATTENTE','ACCEPTEE','REFUSEE')),
   date_reclamation timestamp(0) DEFAULT CURRENT_TIMESTAMP,
   date_traitement  timestamp(0),
