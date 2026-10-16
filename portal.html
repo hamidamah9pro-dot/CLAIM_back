@@ -3,37 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal – Claim Back</title>
+    <title>Choisir mon espace – Claim Back</title>
+    <meta name="description" content="Claim Back : connectez-vous en tant qu'étudiant, professeur ou administrateur.">
+    <meta name="theme-color" content="#1a2e4a">
+    <link rel="icon" href="favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
-        *{margin:0;padding:0;box-sizing:border-box;}
-        :root{--blue:#2196F3;--blue-dark:#1a2e4a;--gray-bg:#f4f6fb;--text-dark:#1a2e4a;--text-muted:#7a8fa6;}
-        body{font-family:'Nunito',sans-serif;height:100vh;background:var(--gray-bg);display:flex;align-items:center;justify-content:center;}
-        .portal-cards{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:20px;}
-        .portal-card{background:white;border-radius:24px;padding:44px 36px;width:210px;text-align:center;cursor:pointer;box-shadow:0 4px 24px rgba(26,46,74,.08);transition:all .35s cubic-bezier(.175,.885,.32,1.275);border:2px solid transparent;animation:fadeup .7s ease-out both;}
-        .portal-card:nth-child(2){animation-delay:.1s;}
-        @keyframes fadeup{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
-        .portal-card:hover{transform:translateY(-14px);border-color:var(--blue);box-shadow:0 24px 48px rgba(33,150,243,.2);}
-        .card-icon{width:70px;height:70px;border-radius:20px;background:rgba(33,150,243,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:1.8rem;color:var(--blue);transition:.3s;}
-        .portal-card:hover .card-icon{background:var(--blue);color:white;}
-        .portal-card p{font-weight:800;color:var(--text-dark);font-size:1rem;text-transform:uppercase;letter-spacing:.5px;}
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --blue: #2196F3;
+            --blue-mid: #1565C0;
+            --blue-dark: #1a2e4a;
+            --blue-soft: rgba(33, 150, 243, .10);
+            --gray-bg: #f4f6fb;
+            --line: #dde3ef;
+            --white: #ffffff;
+            --text-dark: #1a2e4a;
+            --text-muted: #5f7389;
+            --ink-red: #d62f3a;
+        }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page {
+            flex: 1;
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 28px 22px 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 36px;
+            align-content: center;
+        }
+
+        /* ---------- Colonne gauche : marque + titre + note corrigée ---------- */
+        .intro { display: flex; flex-direction: column; gap: 22px; }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            font-size: 1.15rem;
+            color: var(--blue-dark);
+            text-decoration: none;
+            width: fit-content;
+        }
+        .brand img { width: 30px; height: 30px; border-radius: 8px; display: block; }
+
+        h1 {
+            font-size: clamp(2rem, 6.4vw, 3.4rem);
+            line-height: 1.04;
+            font-weight: 900;
+            letter-spacing: -.03em;
+            max-width: 12ch;
+        }
+        .lead {
+            font-size: 1.05rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+            max-width: 38ch;
+        }
+
+        /* Élément mémorable : une note corrigée, clin d'œil à ce que fait l'application */
+        .grade {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            font-weight: 900;
+            font-size: clamp(3.2rem, 11vw, 6.4rem);
+            line-height: 1;
+            letter-spacing: -.04em;
+            margin-top: 4px;
+            user-select: none;
+        }
+        .grade .old {
+            position: relative;
+            color: #9aa9bb;
+        }
+        .grade .old::after {            /* trait de correction au stylo rouge */
+            content: "";
+            position: absolute;
+            left: -8%;
+            top: 52%;
+            width: 116%;
+            height: .075em;
+            background: var(--ink-red);
+            border-radius: 4px;
+            transform-origin: left center;
+            transform: rotate(-9deg) scaleX(1);
+            animation: strike .5s .5s cubic-bezier(.6, .1, .2, 1) both;
+        }
+        .grade .new {
+            color: var(--blue-mid);
+            animation: reveal .45s 1s ease-out both;
+        }
+        .grade small {
+            font-size: .32em;
+            font-weight: 800;
+            color: var(--text-muted);
+            letter-spacing: 0;
+            margin-left: -10px;
+            align-self: flex-end;
+            padding-bottom: .35em;
+        }
+        @keyframes strike {
+            from { transform: rotate(-9deg) scaleX(0); }
+            to   { transform: rotate(-9deg) scaleX(1); }
+        }
+        @keyframes reveal {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- Colonne droite : les trois accès ---------- */
+        .roles { display: flex; flex-direction: column; gap: 14px; }
+
+        .role {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            text-decoration: none;
+            color: var(--text-dark);
+            background: var(--white);
+            border: 2px solid var(--line);
+            border-radius: 18px;
+            padding: 20px 22px;
+            transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .role:hover { border-color: var(--blue); box-shadow: 0 10px 28px rgba(33, 150, 243, .14); }
+        .role:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+        .role-icon {
+            flex: none;
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 1.35rem;
+            background: var(--blue-soft);
+            color: var(--blue-mid);
+            transition: background-color .2s ease, color .2s ease;
+        }
+        .role:hover .role-icon { background: var(--blue); color: var(--white); }
+
+        .role-text { flex: 1; min-width: 0; }
+        .role-title { display: block; font-weight: 800; font-size: 1.12rem; line-height: 1.25; }
+        .role-desc  { display: block; margin-top: 3px; font-size: .92rem; line-height: 1.4; color: var(--text-muted); }
+
+        .role-go {
+            flex: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-size: .85rem;
+            background: var(--gray-bg);
+            color: var(--blue-dark);
+            transition: transform .2s ease, background-color .2s ease, color .2s ease;
+        }
+        .role:hover .role-go { transform: translateX(4px); background: var(--blue); color: var(--white); }
+
+        /* L'étudiant est le visiteur principal : accès plus grand et plein */
+        .role.student {
+            background: var(--blue-dark);
+            border-color: var(--blue-dark);
+            color: var(--white);
+            padding: 28px 24px;
+        }
+        .role.student:hover { border-color: var(--blue); box-shadow: 0 14px 34px rgba(26, 46, 74, .32); }
+        .role.student .role-icon { width: 64px; height: 64px; font-size: 1.6rem; background: var(--blue); color: var(--white); }
+        .role.student .role-title { font-size: 1.35rem; }
+        .role.student .role-desc { color: #c4d3e4; font-size: 1rem; }
+        .role.student .role-go { width: 40px; height: 40px; background: rgba(255, 255, 255, .14); color: var(--white); }
+        .role.student:hover .role-go { background: var(--white); color: var(--blue-dark); }
+
+        .staff { display: grid; grid-template-columns: 1fr; gap: 14px; }
+        .staff-label { font-size: .92rem; font-weight: 700; color: var(--text-muted); margin: 8px 2px -2px; }
+
+        /* ---------- Pied de page ---------- */
+        footer {
+            text-align: center;
+            padding: 16px 22px 24px;
+            font-size: .88rem;
+            color: var(--text-muted);
+        }
+        footer a { color: var(--blue-mid); font-weight: 700; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+        footer a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+        /* ---------- Grands écrans : deux colonnes ---------- */
+        @media (min-width: 900px) {
+            .page { grid-template-columns: 1.05fr 1fr; gap: 72px; padding: 40px 32px; align-items: center; }
+            .staff { grid-template-columns: 1fr 1fr; }
+            .staff .role { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px; }
+            .staff .role .role-go { display: none; }
+        }
+
+        /* ---------- Petits écrans ---------- */
+        @media (max-width: 480px) {
+            .page { padding: 20px 16px 12px; gap: 28px; }
+            .role { padding: 16px; gap: 14px; }
+            .role.student { padding: 22px 18px; }
+            .role-icon { width: 48px; height: 48px; }
+            .grade { gap: 14px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .grade .old::after, .grade .new { animation: none; }
+            .role, .role-icon, .role-go { transition: none; }
+        }
     </style>
 </head>
 <body>
-    <div class="portal-cards">
-        <div class="portal-card" id="profCard">
-            <div class="card-icon"><i class="fa-solid fa-chalkboard-user"></i></div>
-            <p>Professeur</p>
-        </div>
-        <div class="portal-card" id="adminCard">
-            <div class="card-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <p>Administrateur</p>
-        </div>
-    </div>
-    <script>
-        document.getElementById('profCard').addEventListener('click', () => setTimeout(() => window.location.href='login_prof.html', 300));
-        document.getElementById('adminCard').addEventListener('click', () => setTimeout(() => window.location.href='login_admin.html', 300));
-    </script>
+    <main class="page">
+        <section class="intro">
+            <a class="brand" href="index.html" aria-label="Claim Back, retour à l'accueil">
+                <img src="favicon-32x32.png" alt="" width="30" height="30">
+                Claim Back
+            </a>
+
+            <h1>Choisissez votre espace</h1>
+            <p class="lead">Connectez-vous pour déposer, traiter ou superviser les réclamations de notes.</p>
+
+            <div class="grade" aria-hidden="true">
+                <span class="old">12</span>
+                <span class="new">14</span>
+                <small>/20</small>
+            </div>
+        </section>
+
+        <nav class="roles" aria-label="Choix de l'espace de connexion">
+            <a class="role student" href="login.html">
+                <span class="role-icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
+                <span class="role-text">
+                    <span class="role-title">Je suis étudiant</span>
+                    <span class="role-desc">Déposer une réclamation et suivre sa réponse</span>
+                </span>
+                <span class="role-go"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+            </a>
+
+            <p class="staff-label">Personnel de l'école</p>
+
+            <div class="staff">
+                <a class="role" href="login_prof.html">
+                    <span class="role-icon"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                    <span class="role-text">
+                        <span class="role-title">Je suis professeur</span>
+                        <span class="role-desc">Répondre aux réclamations de mes matières</span>
+                    </span>
+                    <span class="role-go"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+                </a>
+
+            </div>
+        </nav>
+    </main>
+
+    <footer>
+        Claim Back<a href="index.html">Retour à l'accueil</a>
+    </footer>
 </body>
 </html>
