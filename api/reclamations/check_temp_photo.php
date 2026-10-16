@@ -1,7 +1,7 @@
 <?php
 /**
- * Appelé en boucle (polling) par le PC : la photo du smartphone est-elle arrivée ?
- * Réponse : { "found": true, "temp_path": "api/uploads/temp/TEMP_xxx.jpg" }
+ * Appelé en boucle (polling) par le PC : les photos du smartphone sont-elles arrivées ?
+ * Réponse : { "found": true, "photos": ["api/uploads/temp/TEMP_xxx_1.jpg", ...] }
  */
 session_start();
 header('Content-Type: application/json; charset=utf-8');
@@ -13,8 +13,9 @@ if (!isset($_SESSION['etudiant_id'])) {
     echo json_encode(['found' => false, 'message' => 'Vous devez être connecté.']);
     exit;
 }
-session_write_close(); // libère le verrou de session : le polling ne bloque pas les autres requêtes
+session_write_close(); // Libère le verrou de session pour éviter de bloquer les autres requêtes
 
+// 1. Validation du session_id (32 caractères hexadécimaux)
 $sid = $_GET['session_id'] ?? '';
 if (!preg_match('/^[a-f0-9]{32}$/', $sid)) {
     http_response_code(400);
@@ -22,14 +23,36 @@ if (!preg_match('/^[a-f0-9]{32}$/', $sid)) {
     exit;
 }
 
-$file = __DIR__ . '/../uploads/temp/TEMP_' . $sid . '.jpg';
+$dir = __DIR__ . '/../uploads/temp/';
 
-if (is_file($file)) {
+// 2. Recherche de toutes les photos correspondant à cette session
+$files = glob($dir . 'TEMP_' . $sid . '_*.jpg') ?: [];
+
+// Fallback : compatibilité si une photo utilise l'ancienne nomenclature unique
+if (empty($files) && is_file($dir . 'TEMP_' . $sid . '.jpg')) {
+    $files = [$dir . 'TEMP_' . $sid . '.jpg'];
+}
+
+// 3. Construction des chemins web relatifs
+$photosUrls = [];
+foreach ($files as $filePath) {
+    $fileName = basename($filePath);
+    // Ajout du timestamp de modification en paramètre GET pour éviter le cache navigateur
+    $photosUrls[] = 'api/uploads/temp/' . $fileName . '?t=' . filemtime($filePath);
+}
+
+// 4. Réponse JSON
+if (!empty($photosUrls)) {
     echo json_encode([
         'found'     => true,
-        // chemin web relatif à la racine du site (recla.html est à la racine)
-        'temp_path' => 'api/uploads/temp/TEMP_' . $sid . '.jpg'
+        'count'     => count($photosUrls),
+        'photos'    => $photosUrls,
+        'temp_path' => $photosUrls[0] // Compatibilité avec l'ancien code mono-photo
     ]);
 } else {
-    echo json_encode(['found' => false]);
+    echo json_encode([
+        'found'  => false,
+        'count'  => 0,
+        'photos' => []
+    ]);
 }
