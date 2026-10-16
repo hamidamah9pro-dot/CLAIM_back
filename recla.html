@@ -644,7 +644,7 @@ async function chargerMesReclamations() {
         const data = await res.json();
         if (data.error || data.message) { 
             alert("Session expirée"); 
-            window.location.href = 'login_student.html'; 
+            window.location.href = 'login.html'; 
             return; 
         }
         window.reclamationsData = {};
