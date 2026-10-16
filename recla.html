@@ -7,85 +7,81 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="style-myiua.css">
     <style>
-        /* ===== Pièce jointe intelligente ===== */
+        /* ===== Pièce jointe intelligente (Multi-photos) ===== */
         .proof-options { display:flex; gap:12px; flex-wrap:wrap; }
         .proof-option {
             flex:1 1 240px; display:flex; align-items:center; justify-content:center; gap:10px;
-            padding:16px; border:2px dashed #dde3ef; border-radius:var(--radius-sm);
-            background:#fff; color:var(--text-dark); font:inherit; font-weight:700; cursor:pointer; transition:.25s;
+            padding:16px; border:2px dashed #dde3ef; border-radius:var(--radius-sm, 8px);
+            background:#fff; color:var(--text-dark, #222); font:inherit; font-weight:700; cursor:pointer; transition:.25s;
         }
-        .proof-option:hover { border-color:var(--blue); background:var(--blue-light); }
-        .proof-option i { font-size:1.3rem; color:var(--blue); }
-        .proof-link { background:none; border:none; color:var(--blue); font:inherit; font-weight:700;
+        .proof-option:hover { border-color:var(--blue, #0056b3); background:var(--blue-light, #eef5ff); }
+        .proof-option i { font-size:1.3rem; color:var(--blue, #0056b3); }
+        .proof-link { background:none; border:none; color:var(--blue, #0056b3); font:inherit; font-weight:700;
                       cursor:pointer; text-decoration:underline; margin-top:10px; padding:4px; }
         #btnTakePhoto { width:100%; justify-content:center; padding:16px; font-size:1rem; }
-        #qr-panel { margin-top:16px; padding:20px; border:1px solid #dde3ef; border-radius:var(--radius-sm);
+        
+        #qr-panel { margin-top:16px; padding:20px; border:1px solid #dde3ef; border-radius:var(--radius-sm, 8px);
                     background:#fff; text-align:center; }
         #qrcode { display:inline-block; padding:10px; background:#fff; border:1px solid #eef1f7; border-radius:8px; }
-        #qrcode img, #qrcode canvas { display:block; }
-        #qr-panel p { color:var(--text-muted); font-size:.88rem; margin-top:10px; }
-        #qr-status { font-weight:700; color:var(--blue-dark) !important; }
-        #qr-warning { color:var(--danger) !important; font-weight:700; }
-        #proof-preview { margin-top:14px; }
-        .proof-item { display:flex; align-items:center; gap:14px; padding:10px; border:1px solid #dde3ef;
-                      border-radius:var(--radius-sm); background:#fff; }
-        .proof-item img { width:84px; height:84px; object-fit:cover; border-radius:8px; }
-        .proof-item .proof-pdf { width:84px; height:84px; display:flex; align-items:center; justify-content:center;
-                                 font-size:2rem; color:var(--danger); background:var(--gray-card); border-radius:8px; }
+        #qrcode img, #qrcode canvas { display:block; margin: 0 auto; }
+        #qr-panel p { color:var(--text-muted, #6c757d); font-size:.88rem; margin-top:10px; }
+        #qr-status { font-weight:700; color:var(--blue-dark, #1a2e4a) !important; }
+        #qr-warning { color:var(--danger, #dc3545) !important; font-weight:700; }
+        
+        /* Galerie multi-fichiers d'aperçu */
+        #proof-preview { margin-top:14px; display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:10px; }
+        .proof-item { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid #dde3ef;
+                      border-radius:var(--radius-sm, 8px); background:#fff; position: relative; }
+        .proof-item img { width:64px; height:64px; object-fit:cover; border-radius:8px; flex-shrink:0; }
+        .proof-item .proof-pdf { width:64px; height:64px; display:flex; align-items:center; justify-content:center;
+                                 font-size:1.8rem; color:var(--danger, #dc3545); background:var(--gray-card, #f8f9fa); border-radius:8px; flex-shrink:0; }
         .proof-item .proof-info { flex:1; min-width:0; }
-        .proof-item .proof-name { font-weight:700; font-size:.9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .proof-item .proof-tag { color:var(--text-muted); font-size:.78rem; }
-        .proof-remove { background:none; border:none; color:var(--danger); font-size:1.2rem; cursor:pointer; padding:8px; }
+        .proof-item .proof-name { font-weight:700; font-size:.88rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .proof-item .proof-tag { color:var(--text-muted, #6c757d); font-size:.78rem; }
+        .proof-remove { background:none; border:none; color:var(--danger, #dc3545); font-size:1.1rem; cursor:pointer; padding:6px; }
 
-        /* ===== Version mobile ===== */
+        /* ===== Version mobile & Responsive ===== */
         .menu-btn, .sidebar-overlay, .sidebar-user { display:none; }
 
         @media (max-width: 640px) {
             .main-content { min-width:0; margin-left:0; padding:14px 14px 24px; }
             button, .btn, .toggle-btn, .nav-item { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
 
-            /* Menu en tiroir (avant : le menu était caché sans aucun moyen de l'ouvrir) */
-            .sidebar { width:min(280px, 84vw); height:100vh; height:100dvh; z-index:120; transition:transform .28s ease; }
-            .sidebar.open { transform:translateX(0); box-shadow:var(--shadow-lg); }
+            .sidebar { width:min(280px, 84vw); height:100vh; height:100dvh; z-index:120; transition:transform .28s ease; position: fixed; left: 0; top: 0; transform: translateX(-100%); }
+            .sidebar.open { transform:translateX(0); box-shadow:var(--shadow-lg, 0 10px 25px rgba(0,0,0,0.15)); }
             .sidebar-overlay { display:block; position:fixed; inset:0; z-index:110; background:rgba(26,46,74,.5);
                                opacity:0; pointer-events:none; transition:opacity .25s; }
             .sidebar-overlay.show { opacity:1; pointer-events:auto; }
             .sidebar-user { display:flex; align-items:center; gap:10px; padding:14px 20px; border-bottom:1px solid #e8ecf4;
-                            font-weight:800; font-size:.92rem; color:var(--text-dark); }
+                            font-weight:800; font-size:.92rem; color:var(--text-dark, #222); }
             .sidebar-user span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
             .nav-item { min-height:46px; font-size:.95rem; }
             .btn-logout { min-height:48px; }
             .sidebar-footer { padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
 
-            /* En-tête */
-            .topbar { gap:12px; margin-bottom:16px; }
+            .topbar { gap:12px; margin-bottom:16px; display: flex; align-items: center; }
             .menu-btn { display:flex; align-items:center; justify-content:center; flex-shrink:0; width:44px; height:44px;
-                        border:none; border-radius:12px; background:#fff; color:var(--blue-dark); font-size:1.15rem;
-                        box-shadow:var(--shadow); cursor:pointer; }
+                        border:none; border-radius:12px; background:#fff; color:var(--blue-dark, #1a2e4a); font-size:1.15rem;
+                        box-shadow:var(--shadow, 0 2px 8px rgba(0,0,0,0.08)); cursor:pointer; }
             .topbar-title { flex:1; min-width:0; }
             .topbar-title h1 { font-size:1.25rem; line-height:1.2; }
             .topbar-title p { font-size:.8rem; }
             .user-badge { padding:4px; }
             .user-badge span { display:none; }
 
-            /* Notes / Examen : deux boutons égaux, faciles à toucher */
             .toggle-group { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
             .toggle-btn { display:flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:10px 8px; font-size:.85rem; }
 
-            /* Cartes et formulaire */
             .card { padding:16px; border-radius:14px; margin-bottom:16px; }
             .card-title { margin-bottom:14px; }
             .form-grid { grid-template-columns:1fr; gap:0; }
-            /* 16 px minimum : en dessous, iPhone zoome automatiquement sur le champ et l'écran reste agrandi */
             .form-control { font-size:16px; padding:14px 16px; min-height:50px; }
             textarea.form-control { min-height:110px; }
             #reclamationForm > button[type="submit"] { width:100%; justify-content:center; min-height:52px; font-size:1rem; }
             #btnTakePhoto { min-height:54px; }
             .proof-link { padding:12px 8px; }
-            .proof-item img, .proof-item .proof-pdf { width:64px; height:64px; }
-            .toast-success { font-size:.85rem; }
+            #proof-preview { grid-template-columns: 1fr; }
 
-            /* Historique : le tableau devient une liste de cartes (plus de défilement horizontal) */
             .table-wrap { overflow:visible; }
             table, tbody, tr, td { display:block; width:100%; }
             thead { display:none; }
@@ -95,22 +91,21 @@
             td { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0;
                  border-bottom:1px dashed #eef1f7; text-align:right; overflow-wrap:anywhere; }
             td::before { content:attr(data-label); flex-shrink:0; text-align:left; font-size:.72rem; font-weight:800;
-                         text-transform:uppercase; letter-spacing:.4px; color:var(--text-muted); }
+                         text-transform:uppercase; letter-spacing:.4px; color:var(--text-muted, #6c757d); }
             td:not([data-label]) { display:block; text-align:center; }
             td:not([data-label])::before { content:none; }
             td[data-label="Action"] { border-bottom:none; padding:12px 0 0; }
             td[data-label="Action"]::before { display:none; }
             td[data-label="Action"] .btn { width:100%; justify-content:center; min-height:46px; font-size:.9rem; }
 
-            /* Fenêtre de réponse */
-            .modal-box { width:calc(100% - 24px); max-height:90vh; max-height:90dvh; border-radius:18px; }
+            .modal-box { width: calc(100% - 24px); max-height:90vh; max-height:90dvh; border-radius:18px; }
             .modal-header { padding:16px 16px 12px; }
             .modal-close { width:40px; height:40px; }
             .modal-body { padding:16px; }
             .modal-footer { padding:12px 16px; }
             .modal-footer .btn { flex:1; justify-content:center; min-height:46px; }
 
-            footer { padding:4px 14px 22px; font-size:.75rem; text-align:center; color:var(--text-muted); }
+            footer { padding:4px 14px 22px; font-size:.75rem; text-align:center; color:var(--text-muted, #6c757d); }
         }
     </style>
 </head>
@@ -197,48 +192,48 @@
                     <textarea id="motif" class="form-control" rows="3" placeholder="Expliquez la raison de votre réclamation..." style="resize:vertical;"></textarea>
                 </div>
                 <div class="form-group" id="proof-group">
-                    <label class="form-label">Pièce jointe / Preuve</label>
+                    <label class="form-label">Pièces jointes / Preuves (Plusieurs photos autorisées)</label>
 
                     <!-- MOBILE : appareil photo direct -->
                     <div id="proof-mobile" style="display:none;">
                         <button type="button" class="btn btn-primary" id="btnTakePhoto">
-                            <i class="fa-solid fa-camera"></i> Prendre une photo de ma preuve
+                            <i class="fa-solid fa-camera"></i> Prendre des photos de mes preuves
                         </button>
-                        <div style="text-align:center; display: none;">
-                            <button type="button" class="proof-link" id="btnGallery">ou choisir un fichier existant</button>
+                        <div style="text-align:center; margin-top:8px;">
+                            <button type="button" class="proof-link" id="btnGallery">ou choisir des fichiers existants</button>
                         </div>
                     </div>
 
-                    <!-- PC : upload OU photo via smartphone (QR Code) -->
+                    <!-- PC : upload OU photos via smartphone (QR Code) -->
                     <div id="proof-desktop" style="display:none;">
                         <div class="proof-options">
-                            <button type="button" class="proof-option" id="optUpload" style="display: none;">
-                                <i class="fa-solid fa-laptop"></i> Téléverser un fichier depuis mon PC
+                            <button type="button" class="proof-option" id="optUpload">
+                                <i class="fa-solid fa-laptop"></i> Téléverser des fichiers depuis mon PC
                             </button>
                             <button type="button" class="proof-option" id="optSmartphone">
-                                <i class="fa-solid fa-mobile-screen-button"></i> Prendre la photo avec mon smartphone
+                                <i class="fa-solid fa-mobile-screen-button"></i> Prendre des photos avec mon smartphone
                             </button>
                         </div>
                         <div id="qr-panel" style="display:none;">
                             <div id="qrcode"></div>
-                            <p>Scannez ce QR Code avec l'appareil photo de votre téléphone.</p>
+                            <p>Scannez ce QR Code avec votre smartphone pour prendre vos photos.</p>
                             <p id="qr-warning" style="display:none;"></p>
-                            <p id="qr-status"><i class="fa-solid fa-spinner fa-spin"></i> En attente de la photo...</p>
-                            <button type="button" class="proof-link" id="btnCancelQr">Annuler</button>
+                            <p id="qr-status"><i class="fa-solid fa-spinner fa-spin"></i> En attente des photos... <b id="qr-count">(0 reçue)</b></p>
+                            <button type="button" class="proof-link" id="btnCancelQr">Annuler / Terminer la session QR</button>
                         </div>
                     </div>
 
-                    <!-- Champs fichier cachés -->
-                    <input type="file" id="fichiers" accept="image/png, image/jpeg, image/jpg, application/pdf" hidden>
-                    <input type="file" id="fichiers_camera" accept="image/*" capture="environment" hidden>
+                    <!-- Champs fichiers cachés (support MULTIPLE) -->
+                    <input type="file" id="fichiers" accept="image/png, image/jpeg, image/jpg, application/pdf" multiple hidden>
+                    <input type="file" id="fichiers_camera" accept="image/*" capture="environment" multiple hidden>
 
-                    <!-- Aperçu (fichier local ou photo reçue du smartphone) -->
+                    <!-- Aperçu multi-fichiers -->
                     <div id="proof-preview" style="display:none;"></div>
                 </div>
-                <button type="submit" class="btn btn-primary">
+                <button type="submit" class="btn btn-primary" style="margin-top: 15px;">
                     <i class="fa-solid fa-paper-plane"></i> Envoyer la réclamation
                 </button>
-                <div class="toast-success" id="confirmation">
+                <div class="toast-success" id="confirmation" style="display:none;">
                     <i class="fa-solid fa-circle-check"></i> Réclamation envoyée avec succès !
                 </div>
             </form>
@@ -260,7 +255,7 @@
                         </tr>
                     </thead>
                     <tbody id="my_reclamations_body">
-                        <tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">Chargement...</td></tr>
+                        <tr><td colspan="6" style="text-align:center; color:var(--text-muted, #6c757d); padding:30px;">Chargement...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -271,7 +266,7 @@
 </div>
 
 <!-- MODAL RÉPONSE -->
-<div id="viewResponseModal" class="modal-overlay">
+<div id="viewResponseModal" class="modal-overlay" style="display:none;">
     <div class="modal-box">
         <div class="modal-header">
             <h3><i class="fa-solid fa-envelope-open-text"></i> Détails de la réponse</h3>
@@ -288,7 +283,7 @@
                     <strong id="respStatut">—</strong>
                 </div>
             </div>
-            <label class="form-label" style="margin-bottom:10px;">Commentaire du professeur</label>
+            <label class="form-label" style="margin-bottom:10px; display:block;">Commentaire du professeur</label>
             <div id="respMessage" class="message-box">Aucune réponse pour le moment.</div>
         </div>
         <div class="modal-footer">
@@ -296,7 +291,9 @@
         </div>
     </div>
 </div>
- <footer style="display:flex; justify-content:center;">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+
+<footer style="display:flex; justify-content:center; padding: 20px 0;">© 2026 Abdoul Hamid AMAH — Tous droits réservés</footer>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="pagination.js"></script>
 <script>
@@ -316,7 +313,7 @@ function switchType(type) {
         document.getElementById('exam').classList.add('active');
         document.getElementById('notes').classList.remove('active');
     }
-    paginateur.reset();
+    if (typeof paginateur !== 'undefined') paginateur.reset();
     afficherReclamations(typeActif);
 }
 
@@ -326,12 +323,11 @@ const paginateur = new Paginateur('pgMesRecla', { taille: 10, onChange: () => af
 function afficherReclamations(type) {
     const tbody = document.getElementById('my_reclamations_body');
     const toutes = Object.values(window.reclamationsData || {});
-    // Les plus récentes d'abord
     const filtrees = toutes.filter(r => r.type === type)
         .sort((a, b) => new Date(String(b.date_reclamation).replace(' ', 'T')) - new Date(String(a.date_reclamation).replace(' ', 'T')));
     const page = paginateur.decouper(filtrees);
     if (page.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:30px;">Aucune réclamation</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-muted, #6c757d); padding:30px;">Aucune réclamation</td></tr>';
         return;
     }
     tbody.innerHTML = page.map(r => {
@@ -363,38 +359,34 @@ async function chargerMatieres() {
 }
 
 // =====================================================================
-//  PIÈCE JOINTE INTELLIGENTE : mobile (caméra) / PC (upload ou QR Code)
+//  GESTION DES PREUVES MULTIPLES (Mobile + PC + QR Code)
 // =====================================================================
-// Laisser vide en production : l'URL de mobile_cam.html est déduite de l'adresse actuelle du site.
-// En test local, mettre par ex. 'http://192.168.1.20/hamid/mobile_cam.html' (IP du PC sur le Wi-Fi).
 const MOBILE_CAM_URL_OVERRIDE = '';
-
-const MAX_SIZE       = 5 * 1024 * 1024;           // 5 Mo
-const POLL_INTERVAL  = 2000;                      // vérification toutes les 2 s
-const POLL_TIMEOUT   = 10 * 60 * 1000;            // le QR Code expire après 10 min
+const MAX_SIZE       = 5 * 1024 * 1024; // 5 Mo
+const POLL_INTERVAL  = 2000;
+const POLL_TIMEOUT   = 10 * 60 * 1000;
 
 const inputFile   = document.getElementById('fichiers');
 const inputCamera = document.getElementById('fichiers_camera');
 const previewBox  = document.getElementById('proof-preview');
 
-let selectedFile     = null;   // fichier choisi localement (upload PC ou caméra du mobile)
-let tempSessionId    = null;   // session du flux QR Code
-let tempPhotoReady   = false;  // true quand le smartphone a envoyé la photo
+let selectedFiles    = []; // Contient la liste des objets File locaux
+let qrServerPhotos   = []; // Contient la liste des URLs de photos envoyées via QR code
+let tempSessionId    = null;
 let pollTimer        = null;
 let pollStart        = 0;
-let previewObjectUrl = null;
 
 function isMobileDevice() {
     if (navigator.userAgentData && navigator.userAgentData.mobile === true) return true;
     const ua = navigator.userAgent || '';
     if (/Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua)) return true;
-    return /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1; // iPadOS se présente comme un Mac
+    return /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1;
 }
 
 function generateSessionId() {
-    const bytes = new Uint8Array(16);                 // 128 bits
+    const bytes = new Uint8Array(16);
     crypto.getRandomValues(bytes);
-    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');  // 32 caractères hexa
+    return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 }
 
 function buildMobileUrl(sessionId) {
@@ -404,7 +396,6 @@ function buildMobileUrl(sessionId) {
     return u.toString();
 }
 
-// Réduit et convertit en JPEG (les photos de téléphone font souvent > 5 Mo, ou en HEIC sur iPhone)
 function compressImage(file, maxSide = 1600, quality = 0.85) {
     return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
@@ -416,99 +407,121 @@ function compressImage(file, maxSide = 1600, quality = 0.85) {
             c.height = Math.round(img.naturalHeight * ratio);
             c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
             URL.revokeObjectURL(url);
-            c.toBlob(b => resolve(b ? new File([b], 'preuve.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', quality);
+            c.toBlob(b => resolve(b ? new File([b], file.name || 'preuve.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', quality);
         };
         img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
         img.src = url;
     });
 }
 
-// ----- Aperçu -----
-function releasePreviewUrl() {
-    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
-}
-
-function renderPreview({ src, name, isPdf, tag }) {
+function renderAllPreviews() {
     previewBox.innerHTML = '';
-    const item = document.createElement('div');
-    item.className = 'proof-item';
+    const hasFiles = selectedFiles.length > 0 || qrServerPhotos.length > 0;
+    previewBox.style.display = hasFiles ? 'grid' : 'none';
 
-    if (isPdf) {
-        const icon = document.createElement('div');
-        icon.className = 'proof-pdf';
-        icon.innerHTML = '<i class="fa-solid fa-file-pdf"></i>';
-        item.appendChild(icon);
-    } else {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = 'Aperçu de la preuve';
-        item.appendChild(img);
-    }
+    // 1. Fichiers locaux
+    selectedFiles.forEach((file, index) => {
+        const isPdf = file.type === 'application/pdf';
+        const item = document.createElement('div');
+        item.className = 'proof-item';
 
-    const info = document.createElement('div');
-    info.className = 'proof-info';
-    const n = document.createElement('div'); n.className = 'proof-name'; n.textContent = name;
-    const t = document.createElement('div'); t.className = 'proof-tag';  t.textContent = tag;
-    info.appendChild(n); info.appendChild(t);
-    item.appendChild(info);
+        if (isPdf) {
+            item.innerHTML = `
+                <div class="proof-pdf"><i class="fa-solid fa-file-pdf"></i></div>
+                <div class="proof-info">
+                    <div class="proof-name">${esc(file.name)}</div>
+                    <div class="proof-tag">Document PDF</div>
+                </div>
+                <button type="button" class="proof-remove" title="Retirer" onclick="removeLocalFile(${index})">
+                    <i class="fa-solid fa-trash"></i>
+                </button>`;
+        } else {
+            const src = URL.createObjectURL(file);
+            item.innerHTML = `
+                <img src="${src}" alt="Preuve">
+                <div class="proof-info">
+                    <div class="proof-name">${esc(file.name)}</div>
+                    <div class="proof-tag">Photo / Image</div>
+                </div>
+                <button type="button" class="proof-remove" title="Retirer" onclick="removeLocalFile(${index})">
+                    <i class="fa-solid fa-trash"></i>
+                </button>`;
+        }
+        previewBox.appendChild(item);
+    });
 
-    const rm = document.createElement('button');
-    rm.type = 'button'; rm.className = 'proof-remove'; rm.title = 'Retirer la pièce jointe';
-    rm.innerHTML = '<i class="fa-solid fa-trash"></i>';
-    rm.onclick = clearProof;
-    item.appendChild(rm);
-
-    previewBox.appendChild(item);
-    previewBox.style.display = 'block';
+    // 2. Photos réelles du smartphone via QR Code
+    qrServerPhotos.forEach((photoUrl, index) => {
+        const item = document.createElement('div');
+        item.className = 'proof-item';
+        item.innerHTML = `
+            <img src="${photoUrl}" alt="Preuve smartphone">
+            <div class="proof-info">
+                <div class="proof-name">Photo smartphone #${index + 1}</div>
+                <div class="proof-tag">Reçue du mobile</div>
+            </div>
+            <button type="button" class="proof-remove" title="Retirer" onclick="removeQrPhoto(${index})">
+                <i class="fa-solid fa-trash"></i>
+            </button>`;
+        previewBox.appendChild(item);
+    });
 }
 
-// ----- Remise à zéro -----
-function stopPolling() {
-    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+function removeLocalFile(index) {
+    selectedFiles.splice(index, 1);
+    renderAllPreviews();
+}
+
+function removeQrPhoto(index) {
+    qrServerPhotos.splice(index, 1);
+    const countElem = document.getElementById('qr-count');
+    if (countElem) countElem.innerText = `(${qrServerPhotos.length} reçue(s))`;
+    renderAllPreviews();
 }
 
 function clearProof() {
     stopPolling();
-    releasePreviewUrl();
-    selectedFile = null; tempSessionId = null; tempPhotoReady = false;
-    inputFile.value = ''; inputCamera.value = '';
-    previewBox.innerHTML = ''; previewBox.style.display = 'none';
+    selectedFiles = [];
+    qrServerPhotos = [];
+    tempSessionId = null;
+    inputFile.value = '';
+    inputCamera.value = '';
+    renderAllPreviews();
     document.getElementById('qr-panel').style.display = 'none';
     document.getElementById('qrcode').innerHTML = '';
 }
 
-// ----- Fichier choisi localement (PC ou mobile) -----
-async function handleLocalFile(file, fromCamera) {
-    if (!file) return;
-    clearProof();
+async function handleLocalFiles(fileList, fromCamera) {
+    if (!fileList || fileList.length === 0) return;
 
-    const isPdf   = file.type === 'application/pdf';
-    const isImage = file.type.startsWith('image/');
-    if (!isPdf && !isImage) { alert('Format non autorisé. Utilisez une image (JPG, PNG) ou un PDF.'); return; }
+    for (let file of fileList) {
+        const isPdf   = file.type === 'application/pdf';
+        const isImage = file.type.startsWith('image/');
+        if (!isPdf && !isImage) {
+            alert(`Le fichier ${file.name} n'est pas autorisé.`);
+            continue;
+        }
 
-    // Photo de caméra ou image : on la convertit en JPEG léger (évite les refus pour poids / HEIC)
-    if (isImage && (fromCamera || file.size > MAX_SIZE || file.type !== 'image/png' && file.type !== 'image/jpeg')) {
-        file = await compressImage(file);
+        if (isImage && (fromCamera || file.size > MAX_SIZE || (file.type !== 'image/png' && file.type !== 'image/jpeg'))) {
+            file = await compressImage(file);
+        }
+
+        if (file.size > MAX_SIZE) {
+            alert(`Le fichier ${file.name} dépasse 5 Mo.`);
+            continue;
+        }
+
+        selectedFiles.push(file);
     }
-    if (file.size > MAX_SIZE) { alert('Le fichier dépasse 5 Mo.'); return; }
-
-    selectedFile = file;
-    if (file.type === 'application/pdf') {
-        renderPreview({ name: file.name, isPdf: true, tag: 'Document PDF' });
-    } else {
-        previewObjectUrl = URL.createObjectURL(file);
-        renderPreview({ src: previewObjectUrl, name: file.name, isPdf: false,
-                        tag: fromCamera ? 'Photo prise avec la caméra' : 'Image sélectionnée' });
-    }
+    renderAllPreviews();
 }
 
-inputFile.addEventListener('change',   () => handleLocalFile(inputFile.files[0], false));
-inputCamera.addEventListener('change', () => handleLocalFile(inputCamera.files[0], true));
+inputFile.addEventListener('change',   () => handleLocalFiles(inputFile.files, false));
+inputCamera.addEventListener('change', () => handleLocalFiles(inputCamera.files, true));
 
-// ----- Flux PC -> QR Code -> smartphone -----
+// ----- Flux QR Code -----
 function startQrFlow() {
-    clearProof();
-    if (typeof QRCode === 'undefined') { alert("Impossible de charger le générateur de QR Code. Vérifiez votre connexion."); return; }
+    if (typeof QRCode === 'undefined') { alert("Générateur QR Code non chargé. Vérifiez votre réseau."); return; }
 
     const sid = generateSessionId();
     tempSessionId = sid;
@@ -519,49 +532,52 @@ function startQrFlow() {
     qrBox.innerHTML = '';
     new QRCode(qrBox, { text: url, width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
 
-    // Un téléphone ne peut pas ouvrir "localhost" : on prévient le développeur
     const warn = document.getElementById('qr-warning');
-    if (/^(localhost|127\.|\[::1\])/.test(new URL(url).hostname)) {
-        warn.textContent = "Attention : cette adresse (localhost) n'est pas accessible depuis un téléphone. Utilisez l'IP de votre PC ou votre nom de domaine.";
+    if (/^(localhost|127\.|[::1])/.test(new URL(url).hostname)) {
+        warn.textContent = "Attention : 'localhost' n'est pas accessible sur mobile. Utilisez l'IP de votre machine.";
         warn.style.display = 'block';
     } else {
         warn.style.display = 'none';
     }
 
-    setQrStatus('<i class="fa-solid fa-spinner fa-spin"></i> En attente de la photo...');
+    setQrStatus('<i class="fa-solid fa-spinner fa-spin"></i> En attente des photos... <b id="qr-count">(' + qrServerPhotos.length + ' reçue(s))</b>');
     pollStart = Date.now();
     pollTempPhoto(sid);
 }
 
 function setQrStatus(html) { document.getElementById('qr-status').innerHTML = html; }
 
+function stopPolling() {
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+}
+
 async function pollTempPhoto(sid) {
-    if (sid !== tempSessionId) return;                       // annulé ou remplacé
+    if (sid !== tempSessionId) return;
     if (Date.now() - pollStart > POLL_TIMEOUT) {
-        setQrStatus('QR Code expiré. <button type="button" class="proof-link" onclick="startQrFlow()">Générer un nouveau code</button>');
+        setQrStatus('Session expirée. <button type="button" class="proof-link" onclick="startQrFlow()">Nouvelle session</button>');
         return;
     }
     try {
-        const res = await fetch('api/reclamations/check_temp_photo.php?session_id=' + sid + '&_=' + Date.now(),
-                                { credentials: 'include', cache: 'no-store' });
+        const res = await fetch('api/reclamations/check_temp_photo.php?session_id=' + sid + '&_=' + Date.now(), { credentials: 'include', cache: 'no-store' });
         if (res.status === 401) { setQrStatus('Session expirée : reconnectez-vous.'); return; }
         const data = await res.json();
-        if (data.found) { onTempPhotoFound(sid, data.temp_path); return; }
-    } catch (e) { /* réseau instable : on réessaie au prochain tour */ }
+        
+        // Support de liste de photos renvoyée par le backend
+        if (data.photos && Array.isArray(data.photos)) {
+            qrServerPhotos = data.photos;
+            const countElem = document.getElementById('qr-count');
+            if (countElem) countElem.innerText = `(${qrServerPhotos.length} reçue(s))`;
+            renderAllPreviews();
+        } else if (data.found && data.temp_path) { // Compatibilité ancienne API unique
+            if (!qrServerPhotos.includes(data.temp_path)) {
+                qrServerPhotos.push(data.temp_path);
+                renderAllPreviews();
+            }
+        }
+    } catch (e) { }
     pollTimer = setTimeout(() => pollTempPhoto(sid), POLL_INTERVAL);
 }
 
-function onTempPhotoFound(sid, tempPath) {
-    if (sid !== tempSessionId) return;
-    stopPolling();
-    tempPhotoReady = true;
-    document.getElementById('qr-panel').style.display = 'none';   // masque le QR Code
-    document.getElementById('qrcode').innerHTML = '';
-    renderPreview({ src: tempPath + '?t=' + Date.now(), name: 'Photo du smartphone', isPdf: false,
-                    tag: 'Reçue depuis votre smartphone' });
-}
-
-// ----- Branchement des boutons + détection Mobile / PC -----
 function initProof() {
     if (isMobileDevice()) {
         document.getElementById('proof-mobile').style.display = 'block';
@@ -571,7 +587,10 @@ function initProof() {
         document.getElementById('proof-desktop').style.display = 'block';
         document.getElementById('optUpload').onclick     = () => inputFile.click();
         document.getElementById('optSmartphone').onclick = startQrFlow;
-        document.getElementById('btnCancelQr').onclick   = clearProof;
+        document.getElementById('btnCancelQr').onclick   = () => {
+            stopPolling();
+            document.getElementById('qr-panel').style.display = 'none';
+        };
     }
 }
 
@@ -581,9 +600,8 @@ function initProof() {
 document.getElementById('reclamationForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // QR Code affiché mais photo pas encore arrivée
-    if (tempSessionId && !tempPhotoReady) {
-        if (!confirm("La photo de votre smartphone n'est pas encore arrivée. Envoyer la réclamation sans pièce jointe ?")) return;
+    if (tempSessionId && qrServerPhotos.length === 0 && selectedFiles.length === 0) {
+        if (!confirm("Aucune photo reçue depuis le smartphone. Envoyer la réclamation sans pièce jointe ?")) return;
     }
 
     const fd = new FormData();
@@ -593,10 +611,14 @@ document.getElementById('reclamationForm').addEventListener('submit', async (e) 
     fd.append('motif', document.getElementById('motif').value);
     fd.append('type', document.getElementById('type_reclamation').value);
 
-    if (selectedFile) {
-        fd.append('fichiers', selectedFile);                    // upload direct (PC ou caméra mobile)
-    } else if (tempSessionId && tempPhotoReady) {
-        fd.append('temp_session_id', tempSessionId);            // photo temporaire prise via smartphone
+    // Envoi des fichiers locaux multiples
+    selectedFiles.forEach((file) => {
+        fd.append('fichiers[]', file);
+    });
+
+    // Envoi de la session QR Code si utilisée
+    if (tempSessionId && qrServerPhotos.length > 0) {
+        fd.append('temp_session_id', tempSessionId);
     }
 
     try {
@@ -610,8 +632,10 @@ document.getElementById('reclamationForm').addEventListener('submit', async (e) 
             paginateur.reset();
             chargerMesReclamations();
             setTimeout(() => c.style.display='none', 5000);
-        } else alert(result.message || 'Erreur');
-    } catch(err) { alert('Erreur serveur.'); }
+        } else {
+            alert(result.message || 'Erreur lors de l\'envoi.');
+        }
+    } catch(err) { alert('Erreur réseau ou serveur.'); }
 });
 
 async function chargerMesReclamations() {
@@ -620,7 +644,7 @@ async function chargerMesReclamations() {
         const data = await res.json();
         if (data.error || data.message) { 
             alert("Session expirée"); 
-            window.location.href='login_student.html'; 
+            window.location.href = 'login_student.html'; 
             return; 
         }
         window.reclamationsData = {};
@@ -631,56 +655,55 @@ async function chargerMesReclamations() {
 
 async function chargerSession() {
     try {
-        const res = await fetch('api/auth/get_session.php', { credentials:'include' });
+        const res = await fetch('api/auth/get_session.php', { credentials: 'include' });
         const data = await res.json();
-        if (data.success) {
-            const name = `${data.prenom} ${data.nom}`;
-            document.getElementById('nom_etudiant').innerText = name;
-            const initials = (data.prenom[0]||'') + (data.nom[0]||'');
+        if (data.logged_in) {
+            const nomComplet = (data.prenom || '') + ' ' + (data.nom || '');
+            const initials = ((data.prenom ? data.prenom[0] : '') + (data.nom ? data.nom[0] : '')).toUpperCase() || 'ET';
+            
+            document.getElementById('nom_etudiant').innerText = nomComplet;
+            document.getElementById('nom_etudiant_menu').innerText = nomComplet;
             document.getElementById('avatar_initials').innerText = initials;
             document.getElementById('avatar_initials_menu').innerText = initials;
-            document.getElementById('nom_etudiant_menu').innerText = name;
+        } else {
+            window.location.href = 'login_student.html';
         }
-    } catch(err) {}
+    } catch(err) {
+        console.error("Erreur de chargement de la session:", err);
+    }
 }
 
 function openStudentResponse(id) {
-    const r = window.reclamationsData[id];
+    const r = window.reclamationsData ? window.reclamationsData[id] : null;
     if (!r) return;
     document.getElementById('respMatiere').innerText = r.matiere || '—';
-    document.getElementById('respMessage').innerText = r.retour_prof?.trim() || 'Aucune réponse du professeur pour le moment.';
-    const s = document.getElementById('respStatut');
-    s.innerHTML = `<span class="badge ${r.statut==='EN_ATTENTE'?'badge-warning':r.statut==='ACCEPTEE'?'badge-success':'badge-danger'}">${r.statut}</span>`;
+    document.getElementById('respStatut').innerText = r.statut || '—';
+    document.getElementById('respMessage').innerText = r.commentaire_prof || 'Aucune réponse enregistrée pour le moment.';
     document.getElementById('viewResponseModal').style.display = 'flex';
 }
 
-// ----- Menu mobile (tiroir) -----
-(function () {
-    const sidebar = document.getElementById('sidebar');
-    const overlay = document.getElementById('sidebarOverlay');
-    const btn     = document.getElementById('menuBtn');
+// Menu Mobile Drawer
+const menuBtn = document.getElementById('menuBtn');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
 
-    function setMenu(open) {
-        sidebar.classList.toggle('open', open);
-        overlay.classList.toggle('show', open);
-        btn.setAttribute('aria-expanded', open);
-        document.body.style.overflow = open ? 'hidden' : '';   // empêche le défilement de la page derrière
-    }
-    btn.addEventListener('click', () => setMenu(!sidebar.classList.contains('open')));
-    overlay.addEventListener('click', () => setMenu(false));
-    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
-    window.matchMedia('(min-width: 641px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
-})();
+function toggleSidebar() {
+    sidebar.classList.toggle('open');
+    sidebarOverlay.classList.toggle('show');
+}
 
-document.getElementById('btnExitStudent').onclick = () => document.getElementById('viewResponseModal').style.display='none';
-document.getElementById('btnExitStudent2').onclick = () => document.getElementById('viewResponseModal').style.display='none';
+if (menuBtn) menuBtn.addEventListener('click', toggleSidebar);
+if (sidebarOverlay) sidebarOverlay.addEventListener('click', toggleSidebar);
 
-document.addEventListener('DOMContentLoaded', () => {
-    initProof();
+document.getElementById('btnExitStudent').onclick = () => document.getElementById('viewResponseModal').style.display = 'none';
+document.getElementById('btnExitStudent2').onclick = () => document.getElementById('viewResponseModal').style.display = 'none';
+
+// Initialisation globale
+window.addEventListener('DOMContentLoaded', () => {
     chargerSession();
     chargerMatieres();
     chargerMesReclamations();
+    initProof();
 });
 </script>
 </body>
